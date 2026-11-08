@@ -8,7 +8,7 @@
  * - aggiornare gli asset in background quando la rete e' disponibile.
  */
 
-const CACHE_VERSION = 'navisuite-v760-malattia-straordinari-b';
+const CACHE_VERSION = 'navisuite-v761-navigoto';
 // JS e CSS estratti da naviturni.html e cambi_turno.html. Sono legati al markup
 // della pagina: l'URL comprende ?v= e deve coincidere con quello scritto
 // nell'HTML, altrimenti il precache non viene usato.
@@ -50,6 +50,9 @@ const CORE_ASSETS = [
   './verifica-busta.html',
   './backup-dati.html',
   './quiz.html',
+  './navigoto.html',
+  './assets/images/navigoto-badge.png',
+  './assets/images/navigoto-logo.png',
   './concorso-controllo.html',
   './concorso-naviganti.html',
   './concorso-movimento.html',

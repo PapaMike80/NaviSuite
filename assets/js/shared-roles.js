@@ -65,8 +65,8 @@
   const RUOLI = [['agenti', 'Agenti'], ['uffici', 'Uffici'], ['scali', 'Scali'], ['bariste', 'Bariste']];
   const ruoloDi = agent => (isScaloAgent(agent) ? 'scali' : isBaristaAgent(agent) ? 'bariste'
     : String(agent?.residence || agent?.residenza || '').toLowerCase() === 'uffici' ? 'uffici' : 'agenti');
-  // Verifica busta: di norma solo admin
-  const predefiniti = file => (['orario.html', 'orari.html'].includes(file) ? ['agenti', 'uffici', 'scali', 'bariste'] : ['verifica-busta.html', 'comitive.html', 'agenti.html', 'movimento.html', 'collegamenti.html'].includes(file) ? [] : ['agenti', 'uffici', 'bariste']);
+  // Verifica busta: di norma solo admin; Orari e Navigoto: aperti a tutti i ruoli
+  const predefiniti = file => (['orario.html', 'orari.html', 'navigoto.html'].includes(file) ? ['agenti', 'uffici', 'scali', 'bariste'] : ['verifica-busta.html', 'comitive.html', 'agenti.html', 'movimento.html', 'collegamenti.html'].includes(file) ? [] : ['agenti', 'uffici', 'bariste']);
   const ACCESS_KEY = 'navisuite.pageAccess';
   const accesso = () => { try { return JSON.parse(localStorage.getItem(ACCESS_KEY) || '{}') || {}; } catch { return {}; } };
   const sessione = () => { try { return JSON.parse(localStorage.getItem('navidiaria.activeAgent') || localStorage.getItem('naviturni_logged_agent') || 'null'); } catch { return null; } };
@@ -140,6 +140,7 @@
   const inAmministrazione = (file, access = accesso()) => scegliSezione(disposizioneGlobale(access).sezioni, file) === 'amministrazione';
   function puoAprire(file, agent = sessione(), access = accesso()) {
     file = String(file || 'index.html').toLowerCase();
+    if (file === 'navigoto.html') return true; // Navigoto è sempre accessibile a tutti gli utenti
     if (isAdminAgent(agent)) return true;
     if (PAGINE.some(([f]) => f === file)) return consentiti(file, access).includes(ruoloDi(agent));
     // le pagine senza scelta d'accesso (giochi, pagine nuove...) spostate in Amministrazione: solo admin
