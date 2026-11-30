@@ -832,6 +832,18 @@
       color: var(--agt);
       background: var(--agt-bg);
     }
+    .c-csd {
+      color: #fda4af;
+      background: #3b101d;
+    }
+    .c-csp {
+      color: #f9a8d4;
+      background: #3b102c;
+    }
+    .c-ss {
+      color: #7dd3fc;
+      background: #0c2a3d;
+    }
     .c-other {
       color: var(--other);
       background: var(--other-bg);

@@ -24,10 +24,10 @@
 
   // Turni selezionabili per le prove.
   const TURNI_PROVA = [
-    ['Desenzano', ['D1', 'D2', 'BIS', 'AgB', 'PonD']],
+    ['Desenzano', ['D1', 'D2', 'BIS', 'C.S.D', 'AgB', 'PonD']],
     ['Maderno', ['T1', 'T2', 'M1', 'AgM', 'AgT']],
     ['Riva', ['R1', 'R2', 'R3']],
-    ['Peschiera', ['P1', 'P2', 'SR1', 'SR2', 'IE', 'S.S.']],
+    ['Peschiera', ['P1', 'P2', 'SR1', 'SR2', 'C.S.P', 'IE', 'S.S.']],
     ['Altro', ['RIP']]
   ];
 
@@ -210,14 +210,7 @@
       return String(d < dal ? prec : nuova).toUpperCase();
     }
 
-    // 2. Pedro (id 91 / AG_PEDRONI_M) fino al 04/10/2026 era di residenza a Desenzano, dal 05/10/2026 a Maderno
-    const isPedro = ['91', '92', 'AG_PEDRONI_M'].includes(id) || /\bPEDRONI\b/i.test(name);
-    if (isPedro) {
-      const decorrenza = dal || '2026-10-05';
-      return d < decorrenza ? 'DESENZANO' : 'MADERNO';
-    }
-
-    // 3. Se nello schedule per la data richiesta l'agente si trova in una residenza specifica
+    // 2. Se nello schedule per la data richiesta l'agente si trova in una residenza specifica
     if (schedule?.residenze) {
       for (const [res, list] of Object.entries(schedule.residenze)) {
         if ((list || []).some(a => (id && String(a.id || '') === id) || (!id && norm(a.agente || a.name) === name))) {
@@ -276,12 +269,13 @@
     const base = String(testoBase || '').trim();
     el.innerHTML = `${esc(base)}${badge ? (base ? ' · ' : '') + badge : ''}`;
   }
-  function residenzaDiNave(code) {
+  function residenzaDiNave(code, day) {
     const c = String(code || '').trim().toUpperCase();
-    if (/^D[1-4]$/.test(c) || /^BIS$/.test(c)) return 'Desenzano';
+    if (/^D[1-4]$/.test(c) || /^BIS$/.test(c) || /^C\.?S\.?D\.?$/.test(c)) return 'Desenzano';
     if (/^(T[12]|M1)$/.test(c)) return 'Maderno';
     if (/^R[1-4]$/.test(c)) return 'Riva';
-    if (/^(P[1-3]|SR[12]|S\.?S\.?)$/.test(c)) return 'Peschiera';
+    if (/^S\.?S\.?$/.test(c)) return window.NaviOrarioGiorno?.isBabboNatale?.(day) ? 'Desenzano' : 'Peschiera';
+    if (/^(P[1-3]|SR[12]|C\.?S\.?P\.?)$/.test(c)) return 'Peschiera';
     return '';
   }
 
@@ -429,7 +423,8 @@
       const bolgetta = (BOLGETTE[corsa.numero] || {})[nome];
       const last = j === corsa.scali.length - 1;
       const sep = j === 0 ? corsa.numero : '';
-      rows.push({ nome, orario, run: corsa.numero, bolgetta, kind: j === 0 ? 'P' : last ? 'A' : 'S', sep, rit: j === 0 ? corsa.ritardo : null,
+      const labelNome = corsa.itinerario && j === 0 ? `${nome} · ${corsa.itinerario}` : nome;
+      rows.push({ nome: labelNome, orario, run: corsa.numero, bolgetta, kind: j === 0 ? 'P' : last ? 'A' : 'S', sep, rit: j === 0 ? corsa.ritardo : null,
         per: corsa.per || '', aiuto: corsa.tipo === 'aiuto', bis: code !== 'BIS' && !!bisPerCorsa(incarichi, code, corsa.numero, day) });
     }));
     if (rows.length) rows[rows.length - 1].kind = 'A';
@@ -447,11 +442,19 @@
     const toggle = hidden ? `<button type="button" class="past-toggle" data-past aria-expanded="${state.showPast}">` +
       `${state.showPast ? '▴ Nascondi gli scali già fatti' : `▾ Mostra gli scali già fatti (${hidden})`}</button>` : '';
     const KIND = { P: 'PARTENZA', A: 'ARRIVO', S: 'SCALO' };
+    const babboNatale = code === 'S.S.' && window.NaviOrarioGiorno?.isBabboNatale?.(day);
+    const avvisoSpeciale = babboNatale
+      ? `<p class="mt-bis">🎅 <b>Crociera di Babbo Natale</b> (O.d.S. 46/2026) · Presentazione a Desenzano ore 9.00, pausa pranzo 12.30–13.30, fine servizio 18.00 (10h / 1 BP). Biglietto cod. 691 (€ 14 adulti, gratis &lt; 12 anni max 3 per adulto, stampa singola, solo dest. Sirmione). Voucher online Frigerio: ritirare cartacei o fotografare digitali e inviare al Controllo (335 7675432).</p>`
+      : code === 'C.S.D'
+        ? `<p class="mt-bis">🎄 <b>Corsette di Natale Desenzano – Sirmione</b> (O.d.S. 46/2026) · 11h · diaria 9% · 1 BP${oggi.scorta ? ` · Scorta: ${esc(oggi.scorta)}` : ''}. Nessuna esazione sui biglietti emessi a bordo; rifornimento su richiesta entro il giorno precedente alla Direzione. Orari delle singole corse in attesa delle locandine.</p>`
+        : code === 'C.S.P'
+          ? `<p class="mt-bis">🎄 <b>Corsette di Natale Peschiera – Lazise – Bardolino – Garda</b> (O.d.S. 46/2026) · 10h 55' · diaria 9% · 1 BP${oggi.scorta ? ` · Scorta: ${esc(oggi.scorta)}` : ''}. Nessuna esazione a bordo; biglietti comunali data aperta (cod. 494) da vidimare con data sul retro. Orari delle singole corse in attesa delle locandine.</p>`
+          : '';
     const avvisoBis = code === 'BIS'
       ? `<p class="mt-bis">${incarichi.length ? 'Corse assegnate dall\'Ufficio Movimento' : 'A disposizione dell\'Ufficio Movimento: pronti a muovere alle 8.30 verso Garda, rientro alle 18.40.'}</p>`
       : sostituzione && corseSostituite.length
-        ? `<p class="mt-bis">Le corse ${esc(corseSostituite[0].numero)}${corseSostituite.length > 1 ? `–${esc(corseSostituite[corseSostituite.length - 1].numero)}` : ''} le fa il BIS${naveBis ? ` (${esc(naveBis)})` : ''} al posto della nave${sostituzione.alla ? '' : ', fino a nuovo ordine'}.</p>` : '';
-    const listaCorse = code === 'BIS' && !rows.length ? avvisoBis
+        ? `<p class="mt-bis">Le corse ${esc(corseSostituite[0].numero)}${corseSostituite.length > 1 ? `–${esc(corseSostituite[corseSostituite.length - 1].numero)}` : ''} le fa il BIS${naveBis ? ` (${esc(naveBis)})` : ''} al posto della nave${sostituzione.alla ? '' : ', fino a nuovo ordine'}.</p>` : avvisoSpeciale;
+    const listaCorse = (code === 'BIS' || code === 'C.S.D' || code === 'C.S.P') && !rows.length ? avvisoBis
       : rows.length ? avvisoBis + toggle + `<div class="navi-list">${rows.map((row, i) => {
         if (row.stato === 'past' && i !== lastPast && !state.showPast) return '';
         const badges = [];
@@ -473,16 +476,18 @@
 
     servizioHeader(info.presentation, info.lastArrival, day, code);
     const left = turnoCard(code, day, { inizio: info.presentation, fine: info.lastArrival, crewHtml: equipaggio, nave: oggi.nave || '' });
-    const right = card(code === 'BIS' && !rows.length ? 'Servizio' : 'Corse e scali', corse.length ? `${corse.length} corse` : '', listaCorse + regola, 'mt-corse-card', 'corse');
-    const sedeNave = residenzaDiNave(code);
+    const right = card((code === 'BIS' || code === 'C.S.D' || code === 'C.S.P') && !rows.length ? 'Servizio' : babboNatale ? 'Crociere di Babbo Natale' : 'Corse e scali', corse.length ? `${corse.length} ${babboNatale ? 'crociere' : 'corse'}` : '', listaCorse + regola, 'mt-corse-card', 'corse');
+    const sedeNave = residenzaDiNave(code, day);
     const casa = residenzaAgente(me, found, state.schedule, day) || (sedeNave === 'Maderno' ? 'Desenzano' : 'Maderno');
     const isTrasfNave = Boolean(casa && sedeNave && casa !== sedeNave);
     const startNaveMin = window.NaviCollegamenti?.minuti?.(info.firstDeparture);
-    // Fuori residenza: arrivo 90 min (1h30) prima della prima partenza corsa (es. R1 08:45 -> 07:15)
-    const inizioAndataNave = (isTrasfNave && startNaveMin != null)
-      ? window.NaviCollegamenti.ora(Math.max(0, startNaveMin - 90))
-      : info.presentation;
-
+    // Fuori residenza: arrivo 90 min (1h30) prima della prima partenza corsa (es. R1 08:45 -> 07:15);
+    // per Babbo Natale la presentazione e' gia' 2h prima (09:00).
+    const inizioAndataNave = babboNatale
+      ? info.presentation
+      : (isTrasfNave && startNaveMin != null)
+        ? window.NaviCollegamenti.ora(Math.max(0, startNaveMin - 90))
+        : info.presentation;
     let coll = '', ct = null;
     try {
       ct = window.NaviCollegamenti?.cercaTurno?.({
@@ -513,7 +518,8 @@
 
   function renderTerra(code, residenza, day, me, found) {
     $('turno-title').innerHTML = `${chip(code)} A terra`;
-    const servizio = (T.DATA.SERVIZI[residenza] || []).find(row => row[0] === code);
+    const listTerra = typeof T.serviziDelGiorno === 'function' ? T.serviziDelGiorno(residenza, day) : (T.DATA.SERVIZI[residenza] || []);
+    const servizio = listTerra.find(row => row[0] === code);
     const inizioClean = servizio ? String(servizio[1] || '').split(/[-–]/)[0].trim() : '';
     const fineClean = servizio ? String(servizio[2] || servizio[1] || '').split(/[-–]/).pop().trim() : '';
     // A terra: la pagina Scali del mio scalo (mappa, navi allo scalo con pontili, ormeggi, agenti), poi la scheda Turno.
@@ -762,10 +768,11 @@
     }
     // striscia dei giorni dopo aver letto il turno del giorno (cosi' vede anche il cambio turno)
     renderGiorni(day, me);
-    renderTestSelect(found ? (G.naveCode(found.turno) || G.terraCode(found.turno) || found.turno) : '');
+    const miaResidenza = found?.residenza || residenzaAgente(me, found, state.schedule);
+    renderTestSelect(found ? (G.naveCode(found.turno, miaResidenza) || G.terraCode(found.turno) || found.turno) : '');
     if (!state.schedule && !state.test && !state.currentShift) { $('turno-content').innerHTML = ''; return; }
     const turno = (state.isModified && state.currentShift?.turno) ? state.currentShift.turno : (state.test || found?.turno || '');
-    const nave = G.naveCode(turno), terra = G.terraCode(turno);
+    const nave = G.naveCode(turno, miaResidenza), terra = G.terraCode(turno);
     // Prima pagina "Automatica": sempre Il mio turno, anche a terra (AgB, PonD, AgM, AgT...). Scali e' per gli scali.
     if (params.get('auto') === '1') params.delete('auto');
     const messages = [];

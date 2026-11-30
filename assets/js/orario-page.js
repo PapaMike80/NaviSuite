@@ -40,7 +40,9 @@
     return dentro;
   }
   // Rotta fra due scali: boa di partenza, punti in acqua, boa d'arrivo.
+  const GIRO_BABBO_NATALE = [POS.Desenzano, [15.5, 125.0], [18.5, 121.0], [15.0, 114.0], [11.5, 119.5], POS.Desenzano];
   function rotta(a, b) {
+    if (a === b && a === 'Desenzano') return GIRO_BABBO_NATALE;
     const via = MAPPA.rotte[`${a}|${b}`] || (MAPPA.rotte[`${b}|${a}`] || []).slice().reverse();
     return [POS[a], ...via, POS[b]];
   }
@@ -58,7 +60,7 @@
     }
     return parte ? punti : punti[punti.length - 1];
   }
-  const COLORI = { D1: '#5b8cff', R1: '#5b8cff', P1: '#5b8cff', T1: '#5b8cff', D2: '#46c98a', R2: '#46c98a', P2: '#46c98a', T2: '#46c98a', R3: '#f59a52', M1: '#f59a52', SR1: '#a78bfa', SR2: '#a78bfa', BIS: '#67d7e6' };
+  const COLORI = { D1: '#5b8cff', R1: '#5b8cff', P1: '#5b8cff', T1: '#5b8cff', D2: '#46c98a', R2: '#46c98a', P2: '#46c98a', T2: '#46c98a', R3: '#f59a52', M1: '#f59a52', SR1: '#a78bfa', SR2: '#a78bfa', BIS: '#67d7e6', 'C.S.D': '#f43f5e', 'C.S.P': '#ec4899', 'S.S.': '#0ea5e9' };
 
   function profile() {
     try { return JSON.parse(localStorage.getItem('naviturni_logged_agent') || localStorage.getItem('navidiaria.activeAgent') || 'null'); } catch { return null; }
@@ -172,7 +174,13 @@
     let i = 0;
     while (i < punti.length - 1 && punti[i + 1].t <= t) i += 1;
     const a = punti[i], b = punti[i + 1];
-    if (a.scalo === b.scalo) return { stato: 'fermo', scalo: a.scalo, xy: POS[a.scalo], fino: b, i };
+    if (a.scalo === b.scalo) {
+      if (a.corsa && a.corsa === b.corsa && a.scalo === 'Desenzano') {
+        const f = (t - a.t) / Math.max(1, b.t - a.t);
+        return { stato: 'naviga', da: a, a: b, giro: 'Sirmione e Valtenesi', xy: lungoRotta(rotta(a.scalo, b.scalo), f), i: i + 1 };
+      }
+      return { stato: 'fermo', scalo: a.scalo, xy: POS[a.scalo], fino: b, i };
+    }
     const f = (t - a.t) / Math.max(1, b.t - a.t);
     return { stato: 'naviga', da: a, a: b, xy: lungoRotta(rotta(a.scalo, b.scalo), f), i: i + 1 };
   }
@@ -181,6 +189,7 @@
     if (p.stato === 'prima') return `Ormeggiata a ${p.scalo} · prima partenza ${hhmm(p.prossimo.t)}`;
     if (p.stato === 'fine') return `Fine servizio a ${p.scalo} (${hhmm(p.ultimo.t)})`;
     if (p.stato === 'fermo') return `A ${p.scalo} · riparte alle ${hhmm(p.fino.t)}`;
+    if (p.giro) return `Crociera di Babbo Natale (${p.giro}) · ${hhmm(p.da.t)}–${hhmm(p.a.t)}`;
     return `Da ${p.da.scalo} (${hhmm(p.da.t)}) verso ${p.a.scalo} (${hhmm(p.a.t)}) · corsa ${p.a.corsa}`;
   }
 
@@ -233,8 +242,11 @@
     const percorso = navi.filter(item => aperte.includes(item.code)).map(scelta => {
       const tutto = [], fatto = [];
       scelta.punti.forEach((p, k) => {
-        if (!k || p.scalo === scelta.punti[k - 1].scalo) return;
-        const r = rotta(scelta.punti[k - 1].scalo, p.scalo);
+        if (!k) return;
+        const prev = scelta.punti[k - 1];
+        const giro = p.scalo === prev.scalo && p.corsa && p.corsa === prev.corsa && p.scalo === 'Desenzano';
+        if (p.scalo === prev.scalo && !giro) return;
+        const r = rotta(prev.scalo, p.scalo);
         tutto.push(linea(r));
         if (p.t <= t) fatto.push(linea(r));
       });
@@ -367,7 +379,8 @@
   function miaNaveOggi() {
     const p = profile();
     if (!realToday() || !p?.id || !state.schedule) return '';
-    return G.naveCode(G.turnoAgente(state.schedule, p, today())?.turno) || '';
+    const found = G.turnoAgente(state.schedule, p, today());
+    return G.naveCode(found?.turno, found?.residenza || p.residence || p.residenza) || '';
   }
   // previsto: ora d'attracco da orario (HH:MM) allo scalo; "Attraccata ora" = adesso - previsto
   function ritardoSelect(g, code, corsa, previsto = '') {
@@ -462,10 +475,11 @@
       return list.length ? `<span class="agenti">👤 ${list.map(esc).join(', ')}</span>` : '<span class="agenti muted">Nessun agente di turno</span>';
     };
     const ora = realToday() || state.time != null ? t : null;
-    const noti = D.SERVIZI[res].map(([code]) => code);
+    const servizi = typeof T.serviziDelGiorno === 'function' ? T.serviziDelGiorno(res, today()) : D.SERVIZI[res];
+    const noti = servizi.map(([code]) => code);
     const altri = terra ? (G.TERRA_RESIDENZA[res] || []).filter(code => !noti.includes(code) && terra[code]?.length)
       .map(code => `<div class="servizio">${chip(code)}<span class="ore"></span>${who(code)}</div>`).join('') : '';
-    return `<div class="servizi or-servizi">${D.SERVIZI[res].map(([code, mattina, pomeriggio, nota]) => {
+    return `<div class="servizi or-servizi">${servizi.map(([code, mattina, pomeriggio, nota]) => {
       let stato = '';
       if (ora != null) {
         const [a, b] = mattina.split(' – ').map(minutes), [c, d] = pomeriggio.split(' – ').map(minutes);
@@ -966,7 +980,11 @@
       const numero = kind === 'A' ? corsa : (next?.[2] || corsa);
       const origine = inizioCorsa(v, kind === 'A' ? corsa : numero);
       const destinazione = fineCorsa(v, numero);
-      out.push({ v, i, ora, t: minutes(ora), corsa: numero, kind, dove: kind === 'A' ? `da ${origine}` : kind === 'P' ? `per ${destinazione}` : `${origine} › ${destinazione}`, key: `${v.turno}|${numero}|${ora}` });
+      const circular = origine && origine === destinazione && v.turno === 'S.S.';
+      const dove = circular
+        ? (kind === 'A' ? 'da Crociera di Babbo Natale (Sirmione e Valtenesi)' : 'Crociera di Babbo Natale · Sirmione e Valtenesi (senza scalo)')
+        : (kind === 'A' ? `da ${origine}` : kind === 'P' ? `per ${destinazione}` : `${origine} › ${destinazione}`);
+      out.push({ v, i, ora, t: minutes(ora), corsa: numero, kind, dove, key: `${v.turno}|${numero}|${ora}` });
     }));
     return out.sort((a, b) => a.t - b.t || a.v.turno.localeCompare(b.v.turno));
   }
@@ -1192,7 +1210,21 @@
   document.addEventListener('toggle', e => { if (e.target.classList?.contains('or-com')) state.comAperto = e.target.open; }, true);
   // comitive (archivio PocketBase, o O.d.S. se non raggiungibile): sulle navi allo scalo
   window.NaviComitive?.carica().then(r => { state.comitive = r.lista; if (r.lista.length) render(); }).catch(() => {});
-  window.NaviSharedData?.loadCacheFirst?.(data => { state.schedule = data || { residenze: {} }; render(); })
+  window.NaviSharedData?.loadCacheFirst?.(data => {
+    state.schedule = data || { residenze: {} };
+    if (!EMBED) {
+      const updated = mioScalo();
+      if (!state.scaloScelto && (!state.gps || state.gps.attesa || state.gps.errore || state.gps.km > 3) && updated && state.scalo !== updated) {
+        state.scalo = updated;
+        nuovoScalo();
+      }
+      if (!state.fromScelto && !state.fromGpsFatto && updated && state.from !== updated) {
+        state.from = updated;
+        if (state.to === updated) state.to = updated === 'Desenzano' ? 'Sirmione' : 'Desenzano';
+      }
+    }
+    render();
+  })
     .catch(error => console.warn('Orario: turni non disponibili', error));
   (async () => {
     try {

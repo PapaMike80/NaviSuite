@@ -6,7 +6,7 @@
   if (typeof SHIFTS === 'undefined' || typeof renderShiftSettings !== 'function') return;
   const SC = window.NaviShiftCompetence;
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const NOMI = { RIPOSO: 'Riposo', MALATTIA: 'Malattia', CON: 'Congedo', LD: 'L.D.', LAV: 'Lavori', 'F.P.': 'F.P.', RF: 'RF' };
+  const NOMI = { RIPOSO: 'Riposo', MALATTIA: 'Malattia', CON: 'Congedo', LD: 'L.D.', LAV: 'Lavori', 'F.P.': 'F.P.', RF: 'RF', 'C.S.D': 'C.S. Desenzano', 'C.S.P': 'C.S. Peschiera' };
   const gruppo = code => {
     const c = String(code).toUpperCase();
     if (/^(RIP|RIPOSO|MALATTIA|MAL|CON|CONG|FERIE|F\.P\.|RF)$/.test(c)) return 2;
@@ -15,7 +15,7 @@
   };
   const TITOLI = ['Su una corsa', 'A terra', 'Assenze'];
   // stessi colori dei turni nella Distinta
-  const COLORI = {D1:'#2563eb',D2:'#059669',D3:'#ea580c',D4:'#c026d3',BIS:'#0891b2',BIS2:'#0891b2',DT:'#d4a900',AGB:'#2563eb',AGB2:'#2563eb',POND:'#dc2626',T1:'#2563eb',T2:'#059669',M1:'#ea580c',AGM:'#2563eb',AGT:'#d4a900',AGT1:'#d4a900',AGT2:'#d4a900',PONM:'#dc2626',R1:'#2563eb',R2:'#059669',R3:'#ea580c',R4:'#c026d3',CAR:'#0891b2',CAR1:'#0891b2',P1:'#2563eb',P2:'#059669',P3:'#ea580c',CAP:'#0891b2',CAP1:'#0891b2',SR1:'#7c3aed',SR2:'#c026d3',IE:'#64748b',PT:'#64748b',LD:'#64748b',LAV:'#64748b'};
+  const COLORI = {D1:'#2563eb',D2:'#059669',D3:'#ea580c',D4:'#c026d3',BIS:'#0891b2',BIS2:'#0891b2',DT:'#d4a900',AGB:'#2563eb',AGB2:'#2563eb',POND:'#dc2626',T1:'#2563eb',T2:'#059669',M1:'#ea580c',AGM:'#2563eb',AGT:'#d4a900',AGT1:'#d4a900',AGT2:'#d4a900',PONM:'#dc2626',R1:'#2563eb',R2:'#059669',R3:'#ea580c',R4:'#c026d3',CAR:'#0891b2',CAR1:'#0891b2',P1:'#2563eb',P2:'#059669',P3:'#ea580c',CAP:'#0891b2',CAP1:'#0891b2',SR1:'#7c3aed',SR2:'#c026d3','S.S.':'#0ea5e9','C.S.D':'#f43f5e','C.S.P':'#ec4899',IE:'#64748b',PT:'#64748b',LD:'#64748b',LAV:'#64748b'};
   const colore = code => COLORI[String(code).toUpperCase()] || '#64748b';
   const RATE = [0, 9, 12, 24];
   const orario = h => { const m = Math.round((Number(h) || 0) * 60); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };

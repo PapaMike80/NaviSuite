@@ -52,8 +52,8 @@ function minutesToText(value){const sign=value<0?'-':'';const m=Math.abs(Math.ro
 function dataPill(value,className=''){return `<span class="data-pill ${className}">${value}</span>`}
 function bpSummary(used,credit){const parts=[];if(used)parts.push(`${used} USATI`);if(credit)parts.push(`${credit} DA ACCR.`);return parts.join(' · ')||'—'}
 function bpValueText(used,credit){const count=(Number(used)||0)+(Number(credit)||0);return count?(count*8).toLocaleString('it-IT',{style:'currency',currency:'EUR'}):'—'}
-function shiftFor(code,dateIso){return window.NaviShiftCompetence.shiftForCode(code,dateIso,SHIFTS)}
-const CHANGE_SERVICE_RESIDENCES={D1:'DESENZANO',D2:'DESENZANO',D3:'DESENZANO',D4:'DESENZANO',BIS:'DESENZANO',AGB:'DESENZANO',DT:'DESENZANO',POND:'DESENZANO',PT:'DESENZANO',T1:'MADERNO',T2:'MADERNO',M1:'MADERNO',AGM:'MADERNO',AGT:'MADERNO',AGT1:'MADERNO',AGT2:'MADERNO',PONM:'MADERNO',R1:'RIVA',R2:'RIVA',R3:'RIVA',R4:'RIVA',CAR1:'RIVA',P1:'PESCHIERA',P2:'PESCHIERA',P3:'PESCHIERA',CAP:'PESCHIERA',CAP1:'PESCHIERA',SR1:'PESCHIERA',SR2:'PESCHIERA',IE:'PESCHIERA','S.S.':'PESCHIERA','S.S':'PESCHIERA',SS:'PESCHIERA'};
+function shiftFor(code,dateIso){return window.NaviShiftCompetence.shiftForCode(code,dateIso,SHIFTS,activeAgent?.residence)}
+const CHANGE_SERVICE_RESIDENCES={D1:'DESENZANO',D2:'DESENZANO',D3:'DESENZANO',D4:'DESENZANO',BIS:'DESENZANO',AGB:'DESENZANO',DT:'DESENZANO',POND:'DESENZANO',PT:'DESENZANO','C.S.D':'DESENZANO',CSD:'DESENZANO',T1:'MADERNO',T2:'MADERNO',M1:'MADERNO',AGM:'MADERNO',AGT:'MADERNO',AGT1:'MADERNO',AGT2:'MADERNO',PONM:'MADERNO',R1:'RIVA',R2:'RIVA',R3:'RIVA',R4:'RIVA',CAR1:'RIVA',P1:'PESCHIERA',P2:'PESCHIERA',P3:'PESCHIERA',CAP:'PESCHIERA',CAP1:'PESCHIERA',SR1:'PESCHIERA',SR2:'PESCHIERA',IE:'PESCHIERA','C.S.P':'PESCHIERA',CSP:'PESCHIERA','S.S.':'PESCHIERA','S.S':'PESCHIERA',SS:'PESCHIERA'};
 function residenceKey(value=activeAgent?.residence){return String(value||'').trim().toUpperCase()}
 const overtimeComponents=window.NaviOvertimeComponents;
 function changeMinutes(entry){return overtimeComponents?.changes(entry)??Math.max(0,Math.round(Number(entry?.changeMinutes)||0))}
@@ -62,13 +62,13 @@ function overtimeMinutes(entry){return overtimeComponents?.total(entry)??Math.ma
 function ordinaryOvertimeMinutes(entry){return overtimeComponents?.ordinary(entry)??Math.max(0,Math.round(Number(entry?.delay)||0))}
 function baseWorkedMinutes(entry){const manual=Number(entry?.workedMinutes);return Number.isFinite(manual)&&manual>=0?manual:Math.max(0,Math.round((Number(shiftFor(entry?.shift,entry?.date).hours)||0)*60))+(overtimeComponents?.structured(entry)?overtimeMinutes(entry):ordinaryOvertimeMinutes(entry))}
 function effectiveWorkedMinutes(entry){return baseWorkedMinutes(entry)+(overtimeComponents?.structured(entry)?0:changeMinutes(entry))}
-function serviceResidenceForShift(code){return CHANGE_SERVICE_RESIDENCES[String(scheduleAssignment(code).shift||code||'').trim().toUpperCase()]||''}
+function serviceResidenceForShift(code,dateIso){const resolved=String(scheduleAssignment(code).shift||code||'').trim().toUpperCase();return window.NaviShiftCompetence?.serviceResidenceFor?.(resolved,dateIso)||CHANGE_SERVICE_RESIDENCES[resolved]||''}
 // Residenza dell'agente IN QUEL GIORNO: con un cambio di residenza (es. Desenzano
 // fino a settembre, poi Maderno) i giorni passati restano della residenza di allora.
 // 1) cambio registrato nel turno (residenzaDal); 2) altrimenti la residenza dei
 // servizi di bordo svolti nelle 2 settimane attorno; 3) la residenza attuale.
-function homeResidenceOn(date){const a=activeAgent||{},d=String(date||'');if(a.residenzaDal&&a.residenzaNuova&&a.residenzaPrecedente)return d&&d<a.residenzaDal?a.residenzaPrecedente:a.residenzaNuova;const isPedro=['91','92','AG_PEDRONI_M'].includes(String(a.id||'').toUpperCase())||/\bPEDRONI\b/i.test(String(a.name||a.agente||''));if(isPedro){const decorrenza=a.residenzaDal||'2026-10-05';return d&&d<decorrenza?'DESENZANO':'MADERNO';}const t=Date.parse(d+'T12:00:00');if(t){const conta={};(typeof entries!=='undefined'?entries:[]).forEach(e=>{const x=Date.parse(String(e.date)+'T12:00:00');if(!x||Math.abs(x-t)>14*864e5)return;const r=residenceKey(CHANGE_SERVICE_RESIDENCES[String(e.shift||'').trim().toUpperCase()]);if(r)conta[r]=(conta[r]||0)+1});const top=Object.entries(conta).sort((p,q)=>q[1]-p[1])[0];if(top&&top[1]>=3)return top[0]}return a.residence}
-function changeSuggestionMinutes(entry){if(!entry||!shiftFor(entry.shift,entry.date).hours||changeMinutes(entry)>0)return 0;const home=residenceKey(entry.agentResidence||homeResidenceOn(entry.date)),service=residenceKey(serviceResidenceForShift(entry.shift)||entry.serviceResidence);return entry.travel===true||home&&service&&home!==service?120:0}
+function homeResidenceOn(date){const a=activeAgent||{},d=String(date||'');if(a.residenzaDal&&a.residenzaNuova&&a.residenzaPrecedente)return d&&d<a.residenzaDal?a.residenzaPrecedente:a.residenzaNuova;const t=Date.parse(d+'T12:00:00');if(t){const conta={};(typeof entries!=='undefined'?entries:[]).forEach(e=>{const x=Date.parse(String(e.date)+'T12:00:00');if(!x||Math.abs(x-t)>14*864e5)return;const r=residenceKey(CHANGE_SERVICE_RESIDENCES[String(e.shift||'').trim().toUpperCase()]);if(r)conta[r]=(conta[r]||0)+1});const top=Object.entries(conta).sort((p,q)=>q[1]-p[1])[0];if(top&&top[1]>=3)return top[0]}return a.residence}
+function changeSuggestionMinutes(entry){if(!entry||!shiftFor(entry.shift,entry.date).hours||changeMinutes(entry)>0)return 0;const home=residenceKey(entry.agentResidence||homeResidenceOn(entry.date)),service=residenceKey(serviceResidenceForShift(entry.shift,entry.date)||entry.serviceResidence);return entry.travel===true||home&&service&&home!==service?120:0}
 // La trasferta non da' ore in banca: vale 2 ore di cambio, assegnate dal
 // popup giornata (applyAutoChange in day-popup.js).
 function travelCredit(entry){return 0}
@@ -106,16 +106,19 @@ const GRADE_INFO={
 };
 function formatAgentName(name){return String(name||'').trim().split(/\s+/).map(part=>/^[A-ZÀ-ÖØ-Ý]+[.,]?$/.test(part)&&part.replace(/[.,]/g,'').length>1?part.charAt(0)+part.slice(1).toLowerCase():part).join(' ')}
 function updateWelcome(){if(!activeAgent)return;const name=formatAgentName(activeAgent.name);$('welcomeName').textContent='NaviSuite Distinta';$('sidebarAgentName').textContent=name.toLocaleUpperCase('it')}
-function scheduleAssignment(raw){
+function scheduleAssignment(raw,residence=activeAgent?.residence){
   // L'asterisco del foglio turni indica il sovrannumero.
   const supernumerary=/\*/.test(String(raw||''));
   const cleaned=String(raw||'').trim().replace(/\*/g,'').replace(/--/g,'');
   if(/^(?:lav\.?|terra)$/i.test(cleaned))return {shift:'LAV',travel:false,supernumerary};
   if(/^rip\.?$/i.test(cleaned)||cleaned==='----'||!cleaned)return {shift:'Riposo',travel:false,supernumerary};
   if(/^mal/i.test(cleaned))return {shift:'Malattia',travel:false,supernumerary};
-  const canonical=value=>SHIFTS.find(item=>item.code.toUpperCase()===String(value).toUpperCase())?.code||null;
+  const canonical=value=>{
+    const resolved=window.NaviShiftCompetence?.canonicalCode?.(value,residence)||value;
+    return SHIFTS.find(item=>item.code.toUpperCase()===String(resolved).toUpperCase())?.code||null;
+  };
   const direct=canonical(cleaned);if(direct)return {shift:direct,travel:false,supernumerary};
-  const candidates=[cleaned.slice(1),cleaned.slice(0,-1),cleaned.slice(1,-1)];
+  const candidates=[cleaned.slice(1,-1),cleaned.slice(1),cleaned.slice(0,-1)];
   for(const candidate of candidates){const shift=canonical(candidate);if(shift)return {shift,travel:true,supernumerary}}
   return {shift:cleaned,travel:false,supernumerary};
 }

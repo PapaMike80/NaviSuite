@@ -27,23 +27,52 @@
   const toMinutes = value => { const m = String(value || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const toClock = minutes => { const value = ((minutes % 1440) + 1440) % 1440; return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`; };
 
-  // Codice corsa dal turno: trasferte CxxC -> xx, CAR1/CAP1 -> CAR/CAP.
-  function courseCode(shift) {
-    let code = String(shift || '').trim().toUpperCase().replace(/[^A-Z0-9]+$/, '');
-    if (code.length > 2 && /^C.+C$/.test(code) && !COURSE_TIMES[code] && !COURSE_TIMES_WINTER[code]) code = code.slice(1, -1);
+  const isBabboNatale = iso => {
+    const d = String(iso || '').slice(0, 10);
+    return (d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-12' && d <= '2026-12-13');
+  };
+  const isNataleCs = iso => {
+    const d = String(iso || '').slice(0, 10);
+    return !!d && d !== '2026-12-25' && ((d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-19' && d <= '2027-01-06'));
+  };
+
+  // Codice corsa dal turno: trasferte CxxC -> xx, CAR1/CAP1 -> CAR/CAP, C.S.D/C.S.P/S.S. normalizzati.
+  function courseCode(shift, residence) {
+    let code = String(shift || '').trim().toUpperCase().replace(/\*/g, '').replace(/\s+/g, '');
+    if (/^C.+C$/.test(code) && !COURSE_TIMES[code] && !COURSE_TIMES_WINTER[code] && !/^C\.?S\.?[DP]?\.?$/.test(code)) {
+      code = code.slice(1, -1);
+    }
+    if (/^S\.?S\.?$/.test(code)) return 'S.S.';
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(code)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(code)) return 'C.S.P';
+    if (/^C\.?S\.?$/.test(code)) return String(residence || '').trim().toUpperCase() === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    code = code.replace(/[^A-Z0-9]+$/, '');
     if (/^(CAR|CAP)\d+$/.test(code)) code = code.replace(/\d+$/, '');
     return code;
   }
 
   function info(shift, iso, options = {}) {
-    const course = courseCode(shift);
+    const course = courseCode(shift, options.residence);
+    const refuel = !!options.refuel;
+    // O.d.S. n. 46/2026 — Crociera di Babbo Natale (S.S. M/n Andromeda da Desenzano):
+    // presentazione ore 9:00 (1h prima), 4 crociere 11:00/14:00/15:30/17:00, rientro 18:00.
+    if (course === 'S.S.' && isBabboNatale(iso)) {
+      const pres = toClock(toMinutes('09:00') - (refuel ? REFUEL_EXTRA_MINUTES : 0));
+      return { course: 'S.S.', trips: 'Babbo Natale (11:00 · 14:00 · 15:30 · 17:00)', firstDeparture: '11:00', lastArrival: '18:00', presentation: pres, refuel };
+    }
+    // O.d.S. n. 46/2026 — Corsette di Natale (orari delle singole corse in attesa delle locandine).
+    if (course === 'C.S.D' && isNataleCs(iso)) {
+      return { course: 'C.S.D', trips: 'Desenzano – Sirmione (C.S.)', firstDeparture: '', lastArrival: '', presentation: '', refuel };
+    }
+    if (course === 'C.S.P' && isNataleCs(iso)) {
+      return { course: 'C.S.P', trips: 'Peschiera – Lazise – Bardolino – Garda (C.S.)', firstDeparture: '', lastArrival: '', presentation: '', refuel };
+    }
     const winter = String(iso || '') >= WINTER_FROM;
     const trips = (winter ? COURSE_TRIPS_WINTER : COURSE_TRIPS)[course] || '';
     const times = (winter ? COURSE_TIMES_WINTER : COURSE_TIMES)[course] || null;
     if (!trips && !times) return null;
     const first = times ? times[0] : '', last = times ? times[1] : '';
     const start = toMinutes(first);
-    const refuel = !!options.refuel;
     const presentation = start === null ? '' : toClock(start - PRESENTATION_MINUTES - (refuel ? REFUEL_EXTRA_MINUTES : 0));
     return { course, trips, firstDeparture: first, lastArrival: last, presentation, refuel };
   }

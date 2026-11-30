@@ -9,15 +9,30 @@
   const hhmm = n => `${Math.floor(n / 60)}.${String(n % 60).padStart(2, '0')}`;
 
   // Turni con corse in orario nell'inverno 2026/27 (BIS e' a disposizione, senza corse).
-  const TURNI = ['D1', 'D2', 'P1', 'P2', 'R1', 'R2', 'R3', 'M1', 'T1', 'T2', 'SR1', 'SR2'];
+  // C.S.D / C.S.P (Corsette di Natale) e S.S. (Crociera di Babbo Natale) sono attivi nei giorni dell'O.d.S. 46/2026.
+  const TURNI = ['D1', 'D2', 'P1', 'P2', 'R1', 'R2', 'R3', 'M1', 'T1', 'T2', 'SR1', 'SR2', 'C.S.D', 'C.S.P', 'S.S.'];
 
-  // Periodi in cui vale l'orario (O.d.S. 39/2026): SR fino all'11/10 e dal 20/3, T1 tutto l'inverno
-  // (non il 25/12), gli altri fino all'1/11 e dal 13/3.
+  // Periodi in cui vale l'orario (O.d.S. 39/2026 e O.d.S. 46/2026): SR fino all'11/10 e dal 20/3,
+  // T1 tutto l'inverno (non il 25/12), gli altri fino all'1/11 e dal 13/3.
+  // C.S. Natale: 5-8 dic e 19 dic - 6 gen (escluso 25/12). Babbo Natale (S.S.): 5-8 dic e 12-13 dic.
   const PERIODI = {
     SR: [['2026-10-05', '2026-10-11'], ['2027-03-20', '2027-03-25']],
     T1: [['2026-10-05', '2027-03-25']],
+    CS: [['2026-12-05', '2026-12-08'], ['2026-12-19', '2027-01-06']],
+    SS_NATALE: [['2026-12-05', '2026-12-08'], ['2026-12-12', '2026-12-13']],
     ALTRI: [['2026-10-05', '2026-11-01'], ['2027-03-13', '2027-03-25']]
   };
+  const isNataleCs = day => !!day && day !== '2026-12-25' && PERIODI.CS.some(([from, to]) => day >= from && day <= to);
+  const isBabboNatale = day => !!day && PERIODI.SS_NATALE.some(([from, to]) => day >= from && day <= to);
+
+  // Crociere di Babbo Natale (O.d.S. n. 46/2026): 4 crociere da ~1 ora senza scali, partenza/rientro Desenzano
+  // (itinerario Sirmione e paesi della Valtenesi, M/n Andromeda).
+  const CROCIERE_BABBO_NATALE = [
+    { numero: 'BN1', turno: 'S.S.', scali: [['Desenzano', '11.00'], ['Desenzano', '12.00']], crociera: 'Crociera di Babbo Natale', itinerario: 'Sirmione e Valtenesi (senza scalo)' },
+    { numero: 'BN2', turno: 'S.S.', scali: [['Desenzano', '14.00'], ['Desenzano', '15.00']], crociera: 'Crociera di Babbo Natale', itinerario: 'Sirmione e Valtenesi (senza scalo)' },
+    { numero: 'BN3', turno: 'S.S.', scali: [['Desenzano', '15.30'], ['Desenzano', '16.30']], crociera: 'Crociera di Babbo Natale', itinerario: 'Sirmione e Valtenesi (senza scalo)' },
+    { numero: 'BN4', turno: 'S.S.', scali: [['Desenzano', '17.00'], ['Desenzano', '18.00']], crociera: 'Crociera di Babbo Natale', itinerario: 'Sirmione e Valtenesi (senza scalo)' }
+  ];
   // Estate 2026 (O.d.S. 16/2026): tutte le corse giornaliere, orario in orario-corse-estate.js
   const ESTATE = ['2026-05-16', '2026-10-04'];
   const TURNI_ESTATE = ['D1', 'D2', 'D3', 'D4', 'P1', 'P2', 'P3', 'R1', 'R2', 'R3', 'R4', 'M1', 'T1', 'T2', 'CAR', 'CAP', 'SR1'];
@@ -40,6 +55,8 @@
     const st = root.NaviStagione?.[code];
     if (st && day >= st.dal && (!st.al || day <= st.al)) return st.stato === 'attiva';
     if (estate(day)) return TURNI_ESTATE.includes(code);
+    if (code === 'C.S.D' || code === 'C.S.P') return isNataleCs(day);
+    if (code === 'S.S.') return isBabboNatale(day);
     if (code === 'T1' && day === '2026-12-25') return false;
     const periodi = /^SR/.test(code) ? PERIODI.SR : code === 'T1' ? PERIODI.T1 : PERIODI.ALTRI;
     return periodi.some(([from, to]) => day >= from && day <= to);
@@ -110,6 +127,13 @@
   // ritardi (facoltativo): quelli del turno, {numero: {minuti, oltre}}.
   function corseDelTurno(code, day, ritardi) { return conRitardi(corseDaOrario(code, day), ritardi); }
   function corseDaOrario(code, day) {
+    if (code === 'S.S.' && isBabboNatale(day)) {
+      return CROCIERE_BABBO_NATALE.map(c => ({ ...c, scali: c.scali.map(s => [...s]) }));
+    }
+    if (code === 'C.S.D' || code === 'C.S.P') {
+      // Orari delle corsette di Natale non ancora pubblicati (locandine da aggiungere).
+      return [];
+    }
     if ((code === 'T1' || code === 'T2') && estate(day)) {
       // traghetto estivo (O.d.S. 16/2026, pag. 23) da orari-stagioni.js
       return (root.NaviOrariStagioni?.traghetto(day) || []).filter(r => r.turno === code)
@@ -180,6 +204,6 @@
   // Viaggi del BIS in aiuto (corse aggiuntive): le sostituzioni restano nei viaggi del turno.
   const viaggiBis = (incarichi, day, ritardi) => viaggiDaCorse('BIS', corseBis((incarichi || []).filter(inc => inc?.tipo === 'aiuto'), day, ritardi));
 
-  root.NaviOrarioGiorno = { TURNI, TURNI_ESTATE, ESTATE, PERIODI, minutes, hhmm, inServizio, stagioneDaRighe, senzaRipetizioni, corseDelTurno, corseDelGiorno, viaggiDelTurno, viaggiDaCorse, viaggiDelGiorno,
+  root.NaviOrarioGiorno = { TURNI, TURNI_ESTATE, ESTATE, PERIODI, CROCIERE_BABBO_NATALE, isNataleCs, isBabboNatale, minutes, hhmm, inServizio, stagioneDaRighe, senzaRipetizioni, corseDelTurno, corseDelGiorno, viaggiDelTurno, viaggiDaCorse, viaggiDelGiorno,
     corseIncarico, corseBis, bisPerCorsa, viaggiBis, conRitardi, testoRitardo, ritardiDelGiorno };
 })(typeof window !== 'undefined' ? window : globalThis);

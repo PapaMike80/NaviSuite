@@ -17,9 +17,17 @@
   // Residenza di un servizio a terra (AgB -> DESENZANO).
   const terraResidenza = code => Object.keys(TERRA_RESIDENZA).find(res => TERRA_RESIDENZA[res].includes(code)) || '';
 
-  // Turno nave di un agente (D1, P2, M1, T1, R1, SR1...): come in Oggi, CxxC (trasferta) vale xx, D1* (sovrannumero) vale D1.
-  function naveCode(value) {
+  // Turno nave di un agente (D1, P2, M1, T1, R1, SR1, C.S.D, C.S.P, S.S....): come in Oggi,
+  // CxxC (trasferta) vale xx, D1* (sovrannumero) vale D1. Il codice unico C.S. viene distinto in
+  // C.S.D (Desenzano) e C.S.P (Peschiera) in base alla residenza dell'agente, cosi' i due equipaggi
+  // restano separati.
+  function naveCode(value, residence) {
     const raw = String(value || '').trim().toUpperCase().replace(/[‐‑–—]/g, '-').replace(/\s+/g, '');
+    const unwrapped = raw.replace(/\*$/, '');
+    const inner = /^C.+C$/.test(unwrapped) && !/^C\.?S\.?[DP]?\.?$/.test(unwrapped) ? unwrapped.slice(1, -1) : unwrapped;
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return 'C.S.P';
+    if (/^C\.?S\.?$/.test(inner)) return String(residence || '').trim().toUpperCase() === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
     const code = raw.match(/^C?(D[1-4]|BIS|T[12]|M1|R[1-4]|P[1-3]|SR[12]|S\.?S\.?)C?\*?$/)?.[1];
     if (/^S\.?S\.?$/.test(code)) return 'S.S.';
     return code || '';
@@ -147,7 +155,7 @@
   function equipaggi(data, day) {
     const map = variazioni(data, day);
     const terra = {}, navi = {}, seen = new Set();
-    Object.values(data?.residenze || {}).forEach(list => (list || []).forEach(agent => {
+    Object.entries(data?.residenze || {}).forEach(([residenza, list]) => (list || []).forEach(agent => {
       const key = String(agent?.id || norm(agent?.agente));
       if (!key || root.NaviRoles?.isBaristaAgent?.(agent)) return;
       const shift = turnoDi(agent, day, map);
@@ -157,7 +165,7 @@
       const name = String(agent.agente || agent.name || '').trim();
       const ground = terraCode(shift);
       if (ground) (terra[ground] = terra[ground] || []).push(name);
-      const ship = naveCode(shift);
+      const ship = naveCode(shift, residenza);
       if (ship) (navi[ship] = navi[ship] || []).push({ id: String(agent?.id || ''), name, grado: gradoOf(agent) });
     }));
     Object.values(terra).forEach(list => list.sort((a, b) => a.localeCompare(b, 'it')));
@@ -277,13 +285,13 @@
   }
 
   // Colori dei turni come in NaviTurni (naviturni-page.js: classify + shiftBorderColor)
-  const COLORI_NAVITURNI = { d1: '#3b6bcc', d2: '#2d9e6b', d3: '#e07b3a', d4: '#c45cba', dt: '#e6d44a', bis: '#5ec4d4', pond: '#f08080', rip: '#6b7280', cong: '#a78bfa', agb: '#60a5fa', fp: '#94a3b8', rf: '#84cc16', lav: '#c49a6c', agm: '#f472b6', agt: '#818cf8', ss: '#0ea5e9', other: '#94a3b8' };
+  const COLORI_NAVITURNI = { d1: '#3b6bcc', d2: '#2d9e6b', d3: '#e07b3a', d4: '#c45cba', dt: '#e6d44a', bis: '#5ec4d4', pond: '#f08080', rip: '#6b7280', cong: '#a78bfa', agb: '#60a5fa', fp: '#94a3b8', rf: '#84cc16', lav: '#c49a6c', agm: '#f472b6', agt: '#818cf8', ss: '#0ea5e9', csd: '#f43f5e', csp: '#ec4899', other: '#94a3b8' };
   function coloreTurno(code) {
     const raw = String(code || '').toUpperCase().trim().replace(/\*/g, '');
-    const u = raw.length > 2 && /^C.+C$/.test(raw) ? raw.slice(1, -1) : raw;
+    const u = raw.length > 2 && /^C.+C$/.test(raw) && !/^C\.?S\.?[DP]?\.?$/.test(raw) ? raw.slice(1, -1) : raw;
     if (!u || /^(R|RIP|RIPOSO)$/.test(u)) return COLORI_NAVITURNI.rip;
     const k = /^(D1|R1|P1|T1)/.test(u) ? 'd1' : /^(D2|R2|P2|T2)/.test(u) ? 'd2' : /^(D3|R3|P3|M1)/.test(u) ? 'd3' : /^(D4|R4|P4)/.test(u) ? 'd4'
-      : /^DT/.test(u) ? 'dt' : /^BIS/.test(u) ? 'bis' : /^POND/.test(u) ? 'pond' : /^AGB/.test(u) ? 'agb' : /^CON/.test(u) ? 'cong' : /^(FP|F\.P\.|CORSO)$/.test(u) ? 'fp' : u === 'RF' ? 'rf' : /^(LAV|TERRA)/.test(u) ? 'lav' : /^AGM/.test(u) ? 'agm' : /^AGT/.test(u) ? 'agt' : /^S\.?S\.?/.test(u) ? 'ss' : 'other';
+      : /^DT/.test(u) ? 'dt' : /^BIS/.test(u) ? 'bis' : /^POND/.test(u) ? 'pond' : /^AGB/.test(u) ? 'agb' : /^CON/.test(u) ? 'cong' : /^(FP|F\.P\.|CORSO)$/.test(u) ? 'fp' : u === 'RF' ? 'rf' : /^(LAV|TERRA)/.test(u) ? 'lav' : /^AGM/.test(u) ? 'agm' : /^AGT/.test(u) ? 'agt' : /^C\.?S\.?P\.?/.test(u) ? 'csp' : /^C\.?S\.?D?\.?/.test(u) ? 'csd' : /^S\.?S\.?/.test(u) ? 'ss' : 'other';
     return COLORI_NAVITURNI[k];
   }
   // testo chiaro sui colori scuri, scuro su quelli chiari

@@ -20,7 +20,7 @@ body.nt-stile #tbody .cell-pill{display:inline-block;min-width:32px;padding:4px 
 body.nt-stile #tbody .c-d1{--t:#3b6bcc}body.nt-stile #tbody .c-d2{--t:#2d9e6b}body.nt-stile #tbody .c-d3{--t:#e07b3a}body.nt-stile #tbody .c-d4{--t:#c45cba}
 body.nt-stile #tbody .c-dt{--t:#e6d44a;color:#06231f!important}body.nt-stile #tbody .c-bis{--t:#5ec4d4;color:#06231f!important}body.nt-stile #tbody .c-pond{--t:#f08080}
 body.nt-stile #tbody .c-cong{--t:#a78bfa}body.nt-stile #tbody .c-agb{--t:#60a5fa}body.nt-stile #tbody .c-fp{--t:#94a3b8}body.nt-stile #tbody .c-rf{--t:#84cc16}
-body.nt-stile #tbody .c-lav{--t:#c49a6c}body.nt-stile #tbody .c-agm{--t:#f472b6}body.nt-stile #tbody .c-agt{--t:#818cf8}body.nt-stile #tbody .c-other{--t:#94a3b8}
+body.nt-stile #tbody .c-lav{--t:#c49a6c}body.nt-stile #tbody .c-agm{--t:#f472b6}body.nt-stile #tbody .c-agt{--t:#818cf8}body.nt-stile #tbody .c-csd{--t:#f43f5e}body.nt-stile #tbody .c-csp{--t:#ec4899}body.nt-stile #tbody .c-ss{--t:#0ea5e9}body.nt-stile #tbody .c-other{--t:#94a3b8}
 /* riposo: solo un trattino spento */
 body.nt-stile #tbody .cell-pill.c-rip{background:transparent!important;color:transparent!important;font-size:0;min-width:0;padding:0}
 body.nt-stile #tbody .cell-pill.c-rip::after{content:'—';font-size:12px;color:#4f6b77}

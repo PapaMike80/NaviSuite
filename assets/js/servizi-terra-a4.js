@@ -81,11 +81,27 @@
     DESENZANO: [[true, 'Bolgette Maderno e Riva: arrivano con la R1 c. 7 alle 13.30, ripartono con la R1 c. 8 alle 14.30.'],
       [true, 'Bolgetta Cantiere Peschiera: arriva con le c. 30 e 31 alle 10.30, riparte con le c. 38 e 39 alle 16.20.'],
       [false, "BIS: pronti a muovere alle 8.30 verso Garda, a disposizione dell'Ufficio Movimento, rientro alle 18.40."],
-      [false, 'Dal 2 novembre 2026 al 12 marzo 2027 nessuna corsa di linea a Desenzano.']],
+      [false, 'Dal 2 novembre 2026 al 12 marzo 2027 nessuna corsa di linea a Desenzano.'],
+      [false, 'O.d.S. 46/2026 (Natale): C.S. Desenzano–Sirmione dal 5–8 dic e 19 dic–6 gen (escl. 25/12); Crociere Babbo Natale (M/n Andromeda, S.S.) 5–8 e 12–13 dic (partenze 11.00, 14.00, 15.30, 17.00).'],
+      [false, 'AgB Natale: 9.30–13.00 / 13.50–19.20 (5–8 dic, 19 dic–6 gen escl. 25/12); 9.00–12.30 / 13.30–18.00 (12–13 dic).']],
     MADERNO: [[true, 'Bolgette: partono con la R1 corsa 7 delle 11.03 e rientrano con la R1 corsa 8 delle 16.58.'],
       [false, "T1 non effettuato il 25 dicembre 2026. T2 e navi di linea: fino all'1 novembre 2026 e dal 13 marzo 2027."],
       [false, "Dal 2 novembre 2026 al 12 marzo 2027 solo traghetto T1 - AgT 7.55 – 12.15 / 13.15 – 18.50 (9 ore 55')."]]
   };
+  // Orari dei servizi a terra per giornata (O.d.S. 46/2026: orari speciali AgB nel periodo natalizio).
+  function serviziDelGiorno(residenza, day) {
+    const res = String(residenza || '').toUpperCase();
+    const base = (SERVIZI[res] || []).map(row => [...row]);
+    const d = String(day || '').slice(0, 10);
+    if (res === 'DESENZANO' && d) {
+      const csNatale = d !== '2026-12-25' && ((d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-19' && d <= '2027-01-06'));
+      const babboRidotto = d === '2026-12-12' || d === '2026-12-13';
+      const idx = base.findIndex(r => r[0] === 'AgB');
+      if (idx >= 0 && csNatale) base[idx] = ['AgB', '9.30 – 13.00', '13.50 – 19.20', '9 ore · Corsette di Natale (O.d.S. 46/2026)'];
+      else if (idx >= 0 && babboRidotto) base[idx] = ['AgB', '9.00 – 12.30', '13.30 – 18.00', '8 ore · Crociere di Babbo Natale (O.d.S. 46/2026)'];
+    }
+    return base;
+  }
   const RESIDENZE = ['DESENZANO', 'MADERNO'];
   const GRUPPI = ['D1', 'D2', 'D3', 'D4', 'BIS'];
   const GIORNI = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
@@ -328,8 +344,37 @@ ${FIT}</body></html>`;
   // Movimento anche l'ormeggio del mattino (altrimenti e' quello della sera prima), le corse sospese e,
   // per il BIS, gli incarichi del giorno (vedi NaviOrarioGiorno.corseIncarico); i ritardi per corsa.
   // Stessa precedenza di indexTurniNavi (O.d.S. piu' recente, poi righe ancora da salvare).
+  const canonCorsa = code => {
+    const c = String(code || '').toUpperCase().replace(/\s+/g, '');
+    if (c === 'BIS2') return 'BIS';
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(c)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(c)) return 'C.S.P';
+    if (/^S\.?S\.?$/.test(c)) return 'S.S.';
+    return c;
+  };
+  // Assegnazioni navi predefinite dell'O.d.S. n. 46/2026 per il periodo natalizio (sostituibili da O.d.S./Movimento).
+  function naviNataleOds46(day) {
+    const d = String(day || '').slice(0, 10);
+    if (d >= '2026-12-05' && d <= '2026-12-08') {
+      return {
+        'C.S.D': { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' },
+        'C.S.P': { nave: 'S. Marco', ormeggio: '', rif: false, scorta: 'Solferino' },
+        'S.S.': { nave: 'Andromeda', ormeggio: '', rif: false }
+      };
+    }
+    if (d >= '2026-12-12' && d <= '2026-12-13') {
+      return { 'S.S.': { nave: 'Andromeda', ormeggio: '', rif: false } };
+    }
+    if (d >= '2026-12-19' && d <= '2026-12-20') {
+      return {
+        'C.S.D': { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' },
+        'C.S.P': { nave: 'Ander', ormeggio: '', rif: false, scorta: 'S. Marco' }
+      };
+    }
+    return {};
+  }
   function turniDelGiorno(rows, day) {
-    const out = {};
+    const out = naviNataleOds46(day);
     [...(rows || [])].sort(newer).forEach(row => {
       if (!row || row.attiva === false || row.data !== day || row.stagione) return;
       const nave = String(row.nave || '').replace(/\s*(\([A-Z]\)|©)/g, '').trim();
@@ -359,7 +404,8 @@ ${FIT}</body></html>`;
       const extra = movimento ? { ormeggioMattino: pontile(row.ormeggio_mattino), sospesa: row.sospesa === true, motivo: String(row.sospesa_motivo || ''), movimento: true,
         ...(incarichi.length ? { incarichi } : {}), ...(Object.keys(ritardi).length ? { ritardi } : {}), ...(corseSospese.length ? { corseSospese, corseSospeseRaw: sospRaw } : {}) } : {};
       String(row.corsa || '').toUpperCase().replace(/\s+/g, '').split('/').forEach(code => {
-        out[code.replace(/^BIS2$/, 'BIS')] = { nave, ormeggio, rif, ...extra };
+        const key = canonCorsa(code);
+        out[key] = { ...(out[key]?.scorta ? { scorta: out[key].scorta } : {}), nave, ormeggio, rif, ...extra };
       });
     });
     return out;
@@ -509,7 +555,7 @@ ${FIT}</body></html>`;
   }
 
   window.NaviServiziTerra = {
-    RESIDENZE, DATA, defaultMonday, indexTurniNavi, turniDelGiorno, naviDelGiorno, ormeggiSettimana, ferryRows, minutes, openResidence,
+    RESIDENZE, DATA, defaultMonday, indexTurniNavi, turniDelGiorno, naviDelGiorno, serviziDelGiorno, ormeggiSettimana, ferryRows, minutes, openResidence,
     courseKey, pontLabel, pontileFor,
     buildHtml, buildMadernoHtml, buildResidenceHtml, buildAllHtml, documents, open, mostra
   };

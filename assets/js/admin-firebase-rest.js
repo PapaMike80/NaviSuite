@@ -945,10 +945,11 @@
     if (!id) throw new Error("Agente non valido");
     const after = String(values.residenzaNuova || "").trim().toUpperCase();
     const dal = String(values.residenzaDal || "").slice(0, 10);
+    const fixed = String(values.residenzaFissa || "").trim().toUpperCase();
     if (after && !/^\d{4}-\d{2}-\d{2}$/.test(dal)) throw new Error("Data di decorrenza non valida");
     const item = after
-      ? { id, name:String(values.name || "").trim(), residenzaPrecedente:String(values.residenzaPrecedente || "").trim().toUpperCase(), residenzaNuova:after, residenzaDal:dal, residenzaAggiornata:new Date().toISOString() }
-      : { id, residenzaPrecedente:null, residenzaNuova:null, residenzaDal:null, residenzaAggiornata:new Date().toISOString() };
+      ? { id, name:String(values.name || "").trim(), residenzaPrecedente:String(values.residenzaPrecedente || "").trim().toUpperCase(), residenzaNuova:after, residenzaDal:dal, residenzaAnnullata:null, residenzaFissa:null, residenzaAggiornata:new Date().toISOString() }
+      : { id, name:String(values.name || "").trim(), residenzaPrecedente:null, residenzaNuova:null, residenzaDal:null, residenzaAnnullata:true, residenzaFissa:fixed || null, residenzaAggiornata:new Date().toISOString() };
     await databaseRequest(`private/adminUpdates/agentProfiles/${safeUserKey(id)}`, { method:"PATCH", body:JSON.stringify(item) });
     return item;
   }

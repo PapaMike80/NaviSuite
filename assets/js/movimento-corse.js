@@ -123,7 +123,7 @@
     crew.forEach(m => { const r = tutti.find(a => String(a.agent.id) === String(m.id))?.residenza; if (r) conta[r] = (conta[r] || 0) + 1; });
     const top = Object.entries(conta).sort((a, b) => b[1] - a[1])[0]?.[0];
     if (top) return top;
-    const lettera = G.terraResidenza?.(code) || (code[0] === 'D' ? 'DESENZANO' : /^[MT]/.test(code) ? 'MADERNO' : /^P/.test(code) || /^S\.?S\.?$/i.test(code) ? 'PESCHIERA' : code[0] === 'R' ? 'RIVA' : '');
+    const lettera = G.terraResidenza?.(code) || (code[0] === 'D' || /^C\.?S\.?D\.?$/i.test(code) ? 'DESENZANO' : /^[MT]/.test(code) ? 'MADERNO' : /^S\.?S\.?$/i.test(code) ? (O.isBabboNatale?.(state.day) ? 'DESENZANO' : 'PESCHIERA') : /^P/.test(code) || /^C\.?S\.?P\.?$/i.test(code) ? 'PESCHIERA' : code[0] === 'R' ? 'RIVA' : '');
     return Object.keys(state.schedule?.residenze || {}).find(r => r.toUpperCase() === lettera) || '';
   }
   const titoloRes = text => String(text).charAt(0).toUpperCase() + String(text).slice(1).toLowerCase();
@@ -190,7 +190,7 @@
         dentro.filter(a => a.residenza === r).sort((a, b) => perDisponibilita(a, b) || String(a.agent.agente).localeCompare(String(b.agent.agente), 'it')).map(riga).join('')).join('');
     }).join('');
     // dove va chi sbarca: di solito riposo; si cambia dal valore nella bolla (assenze, a terra, altre corse)
-    const NOMI = { RIP: 'Riposo', MAL: 'Malattia', CON: 'Congedo', FERIE: 'Ferie', 'F.P.': 'F.P.', LD: 'L.D.', LAV: 'Lavori', TERRA: 'Lavori', 'S.S.': 'S.S.', 'S.S': 'S.S.' };
+    const NOMI = { RIP: 'Riposo', MAL: 'Malattia', CON: 'Congedo', FERIE: 'Ferie', 'F.P.': 'F.P.', LD: 'L.D.', LAV: 'Lavori', TERRA: 'Lavori', 'C.S.D': 'C.S. Desenzano', 'C.S.P': 'C.S. Peschiera', 'S.S.': 'S.S.', 'S.S': 'S.S.' };
     const nomeDest = v => NOMI[v] || `sulla ${v}`;
     const per = ui.destAperto;
     const attuale = per === 'togli' ? ui.togliDest : ui.sbarco;
@@ -288,7 +288,8 @@
   // gli agenti, con i sovrannumero (turno con asterisco, es. AGB*) in fondo tratteggiati.
   function cardTerraResidenza(res, day, terraCrews) {
     const servizi = SERVIZI_TERRA.filter(([, r]) => r === res).map(([code]) => {
-      const orari = (T.DATA?.SERVIZI?.[res] || []).find(x => x[0] === code);
+      const list = typeof T.serviziDelGiorno === 'function' ? T.serviziDelGiorno(res, day) : (T.DATA?.SERVIZI?.[res] || []);
+      const orari = list.find(x => x[0] === code);
       const crew = terraCrews[code];
       return `<div class="terra-serv"><div class="terra-top"><span class="chip" data-code="${code}">${code}</span>` +
         `<small>${orari ? `${esc(orari[1])} / ${esc(orari[2])} · ${esc(orari[3])}` : 'servizio a terra'}${crew.length ? '' : ' · nessun agente di turno'}</small></div>` +

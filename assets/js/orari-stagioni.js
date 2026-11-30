@@ -20,7 +20,8 @@
 
   // Colori dei turni come nella pagina Oggi
   const COLORI = { D1: '#58d8c5', D2: '#44b8f1', D3: '#b78cff', D4: '#f1a960', BIS: '#f1ce62', T1: '#75d992', T2: '#b0df64', M1: '#48c7ba', R1: '#e988b2', R2: '#efac73',
-    R3: '#d782ef', R4: '#e67e7e', CAR: '#80b5ff', P1: '#80b5ff', P2: '#82d8ea', P3: '#71cdae', CAP: '#b8a2ff', SR1: '#e6cc75', SR2: '#f0b36b' };
+    R3: '#d782ef', R4: '#e67e7e', CAR: '#80b5ff', P1: '#80b5ff', P2: '#82d8ea', P3: '#71cdae', CAP: '#b8a2ff', SR1: '#e6cc75', SR2: '#f0b36b',
+    'C.S.D': '#f43f5e', 'C.S.P': '#ec4899', 'S.S.': '#0ea5e9' };
   // turno di una corsa estiva dall'elenco dell'O.d.S. 16/2026 (course-info.js, COURSE_TRIPS)
   let turnoEstate = null;
   function turnoDiEstate(numero) {
@@ -40,8 +41,8 @@
       nota: 'Tutte le corse sono giornaliere.' },
     { id: 'autunno', nome: 'Autunno', icona: '🍂', colore: '#fb923c', periodi: [['2026-10-05', '2026-11-01']], ods: 'O.d.S. 39/2026', fonte: 'inverno',
       nota: 'Le corse SR sono giornaliere fino all’11 ottobre.' },
-    { id: 'inverno', nome: 'Inverno', icona: '❄️', colore: '#67d7e6', periodi: [['2026-11-02', '2027-03-12']], ods: 'O.d.S. 39/2026', fonte: 'traghetto',
-      nota: 'In linea solo il traghetto Maderno – Torri (non il 25 dicembre).' }
+    { id: 'inverno', nome: 'Inverno', icona: '❄️', colore: '#67d7e6', periodi: [['2026-11-02', '2027-03-12']], ods: 'O.d.S. 39 e 46/2026', fonte: 'traghetto',
+      nota: 'In linea il traghetto Maderno – Torri (non il 25/12). Nel periodo natalizio anche Corsette C.S. (5–8 dic, 19 dic–6 gen escl. 25/12) e Crociere di Babbo Natale da Desenzano (5–8 e 12–13 dic).' }
   ];
   const stagioneDel = day => STAGIONI.find(s => s.periodi.some(([a, b]) => day >= a && day <= b)) || null;
 
@@ -55,7 +56,7 @@
       corse.push(...TRAGHETTO_ESTATE.map(([numero, t, da, a]) => ({ numero: String(numero), turno: turnoDiEstate(numero), sr: false, traghetto: true, scali: [[da, t], [a, hhmm(minuti(t) + 30)]] })));
     } else {
       const O = root.NaviOrarioGiorno;
-      if (s.fonte === 'inverno') corse = O.corseDelGiorno(day).filter(c => !/^T/.test(c.turno)).map(c => ({ numero: c.numero, turno: c.turno, sr: /^SR/.test(c.turno), scali: c.scali }));
+      corse = O.corseDelGiorno(day).filter(c => !/^T/.test(c.turno)).map(c => ({ numero: c.numero, turno: c.turno, sr: /^SR/.test(c.turno), crociera: c.crociera || '', itinerario: c.itinerario || '', scali: c.scali }));
       (root.NaviServiziTerra?.DATA?.TRAGHETTO || []).filter(r => O.inServizio(r[2], day)).forEach(([t, k, turno, numero]) => {
         corse.push({ numero, turno, sr: false, traghetto: true, scali: k === 'P' ? [['Maderno', t], ['Torri', hhmm(minuti(t) + 30)]] : [['Torri', hhmm(minuti(t) - 30)], ['Maderno', t]] });
       });
@@ -63,7 +64,11 @@
     return corse.map(c => {
       const i = c.scali.findIndex(x => x[0] === scalo);
       if (i < 0 || i === c.scali.length - 1) return null;
-      return { ora: c.scali[i][1], numero: c.numero, turno: c.turno || '', colore: COLORI[c.turno] || '#9fb8c2', sr: c.sr, traghetto: !!c.traghetto, dest: c.scali.slice(i + 1) };
+      const circular = c.scali.length === 2 && c.scali[0][0] === scalo && c.scali[1][0] === scalo;
+      const dest = circular
+        ? [[c.itinerario ? `${c.crociera || 'Crociera'} · ${c.itinerario} (rientro ${scalo})` : `Rientro ${scalo}`, c.scali[1][1]]]
+        : c.scali.slice(i + 1);
+      return { ora: c.scali[i][1], numero: c.numero, turno: c.turno || '', colore: COLORI[c.turno] || '#9fb8c2', sr: c.sr, traghetto: !!c.traghetto, dest };
     }).filter(Boolean).sort((a, b) => minuti(a.ora) - minuti(b.ora));
   }
   // Scali dell'orario della stagione, da Desenzano a Riva
