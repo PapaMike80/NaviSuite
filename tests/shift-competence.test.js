@@ -66,6 +66,42 @@ assert.equal(conShift.embark, false);
   assert.equal(sc.embark, true, 'S.S. prevede imbarco');
 });
 
+// O.d.S. n. 46/2026 — Corsette di Natale (C.S.D / C.S.P), Crociera di Babbo Natale (S.S.) e orari AgB.
+assert.equal(NaviShiftCompetence.canonicalCode('C.S.', 'DESENZANO'), 'C.S.D');
+assert.equal(NaviShiftCompetence.canonicalCode('C.S.', 'PESCHIERA'), 'C.S.P');
+assert.equal(NaviShiftCompetence.canonicalCode('CS', 'PESCHIERA'), 'C.S.P');
+assert.equal(NaviShiftCompetence.canonicalCode('C.S. Desenzano'), 'C.S.D');
+assert.equal(NaviShiftCompetence.canonicalCode('C.S. Peschiera'), 'C.S.P');
+const csd = NaviShiftCompetence.shiftForCode('C.S.', '2026-12-05', undefined, 'DESENZANO');
+assert.equal(csd.code, 'C.S.D');
+assert.equal(Math.round(csd.hours * 60), 11 * 60, 'C.S. Desenzano vale 11 ore');
+assert.equal(csd.allowance, true);
+assert.equal(csd.allowanceRate, 9, 'C.S. Desenzano diaria 9%');
+assert.equal(csd.meal, true);
+assert.equal(csd.embark, true);
+const csp = NaviShiftCompetence.shiftForCode('C.S.', '2026-12-05', undefined, 'PESCHIERA');
+assert.equal(csp.code, 'C.S.P');
+assert.equal(Math.round(csp.hours * 60), 10 * 60 + 55, 'C.S. Peschiera vale 10 ore 55');
+assert.equal(csp.allowance, true);
+assert.equal(csp.allowanceRate, 9, 'C.S. Peschiera diaria 9%');
+assert.equal(csp.meal, true);
+assert.equal(csp.embark, true);
+// Crociera di Babbo Natale (S.S. 5-8 dic e 12-13 dic): 10 ore, 1 BP, imbarco, sede Desenzano.
+['2026-12-05', '2026-12-08', '2026-12-12', '2026-12-13'].forEach(d => {
+  const bn = NaviShiftCompetence.shiftForCode('S.S.', d);
+  assert.equal(Math.round(bn.hours * 60), 10 * 60, `S.S. Babbo Natale ${d} vale 10 ore`);
+  assert.equal(bn.meal, true);
+  assert.equal(bn.embark, true);
+  assert.equal(bn.allowance, false);
+  assert.equal(NaviShiftCompetence.serviceResidenceFor('S.S.', d), 'DESENZANO');
+});
+assert.equal(NaviShiftCompetence.serviceResidenceFor('S.S.', '2026-10-19'), 'PESCHIERA');
+// Orari AgB nel periodo natalizio (O.d.S. 46/2026).
+assert.equal(minutesOf('AgB', '2026-12-05'), 9 * 60, 'AgB 5-8 dic vale 9 ore');
+assert.equal(minutesOf('AgB', '2026-12-12'), 8 * 60, 'AgB 12-13 dic vale 8 ore');
+assert.equal(minutesOf('AgB', '2026-12-20'), 9 * 60, 'AgB 19 dic - 6 gen vale 9 ore');
+assert.equal(minutesOf('AgB', '2026-12-25'), 8 * 60 + 30, '25 dicembre escluso dalle C.S.');
+
 assert.equal(NaviShiftCompetence.canonicalCode('D1'), 'D1', 'gli altri codici restano invariati');
 
 // Un valore personalizzato dall'utente (localStorage SHIFTS) resta la base:

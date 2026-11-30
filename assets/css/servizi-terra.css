@@ -34,6 +34,9 @@ body.servizi-terra-page{min-height:100vh;margin:0;background:radial-gradient(900
 .chip[data-code="D4"]{--c:#dc74d2}
 .chip[data-code="BIS"]{--c:#67d7e6}
 .chip[data-code="SR1"],.chip[data-code="SR2"]{--c:#a78bfa}
+.chip[data-code="S.S."],.chip[data-code="S.S"],.chip[data-code="SS"]{--c:#0ea5e9}
+.chip[data-code="C.S.D"],.chip[data-code="CSD"],.chip[data-code="C.S."]{--c:#f43f5e}
+.chip[data-code="C.S.P"],.chip[data-code="CSP"]{--c:#ec4899}
 .chip[data-code="AgB"],.chip[data-code="AgM"],.chip[data-code="AgT"],.chip[data-code="AgT2"]{--c:#6eb1ff}
 .chip[data-code="PonD"]{--c:#fb9292}
 

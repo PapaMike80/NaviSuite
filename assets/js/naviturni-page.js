@@ -452,13 +452,8 @@
       const today = localIsoToday();
       const allAgents = Object.values(globalData.residenze).flat();
       allAgents.forEach(agent => {
-        const id = String(agent.id || '').trim().toUpperCase();
-        const name = normalizeOdsAgentName(agent.agente);
-        const isPedro = ['91', '92', 'AG_PEDRONI_M'].includes(id) || /\bPEDRONI\b/i.test(name);
         let wanted = '';
-        if (isPedro) {
-          wanted = today < '2026-10-05' ? 'DESENZANO' : 'MADERNO';
-        } else if (agent.residenzaDal && agent.residenzaNuova && agent.residenzaPrecedente) {
+        if (agent.residenzaDal && agent.residenzaNuova && agent.residenzaPrecedente) {
           wanted = today >= agent.residenzaDal ? String(agent.residenzaNuova).toUpperCase() : String(agent.residenzaPrecedente).toUpperCase();
         }
         if (wanted) {
@@ -509,34 +504,32 @@
       return true;
     }
 
-    // Agente con cambio di residenza a data futura/passata: la sessione salvata
-    // al login puo' avere la residenza vecchia, si allinea a quella in vigore oggi.
+    // Agente con cambio di residenza a data futura/passata (o annullato): la sessione salvata
+    // al login puo' avere la residenza vecchia, si allinea a quella reale in vigore oggi.
     function reconcileLoggedResidence() {
       if (!loggedAgentProfile || !globalData?.residenze) return;
+      const fixed = ["uffici", "bariste", "scali"];
+      if (fixed.includes(String(loggedAgentProfile.residence || "").toLowerCase())) return;
       realignGlobalDataResidences();
       const today = localIsoToday();
       const profileId = String(loggedAgentProfile.id || '').trim().toUpperCase();
       const profileName = String(loggedAgentProfile.name || '').trim().toUpperCase();
-      const isPedro = ['91', '92', 'AG_PEDRONI_M'].includes(profileId) || /\bPEDRONI\b/i.test(profileName);
-      if (isPedro) {
-        loggedAgentProfile.residence = today < '2026-10-05' ? 'DESENZANO' : 'MADERNO';
-        return;
-      }
-      for (const list of Object.values(globalData.residenze)) {
+      for (const [residence, list] of Object.entries(globalData.residenze)) {
+        if (fixed.includes(String(residence || "").toLowerCase())) continue;
         const agent = (list || []).find(item => {
           const itemId = String(item.id || '').trim().toUpperCase();
           const itemName = normalizeOdsAgentName(item.agente);
           return (profileId && itemId === profileId) || (profileName && itemName === normalizeOdsAgentName(loggedAgentProfile.name));
         });
-        if (agent) {
-          const dal = agent.residenzaDal || (agent.residenzaNuova ? '2026-10-05' : '');
-          const after = agent.residenzaNuova ? String(agent.residenzaNuova).toUpperCase() : '';
-          const before = agent.residenzaPrecedente ? String(agent.residenzaPrecedente).toUpperCase() : (after === 'MADERNO' ? 'DESENZANO' : '');
-          if (dal && after && before) {
-            loggedAgentProfile.residence = today >= dal ? after : before;
-            return;
-          }
+        if (!agent) continue;
+        const wanted = (agent.residenzaDal && agent.residenzaNuova && agent.residenzaPrecedente)
+          ? (today >= agent.residenzaDal ? String(agent.residenzaNuova).toUpperCase() : String(agent.residenzaPrecedente).toUpperCase())
+          : residence;
+        if (wanted && loggedAgentProfile.residence !== wanted) {
+          loggedAgentProfile.residence = wanted;
+          try { localStorage.setItem(AGENT_LOGIN_STORAGE_KEY, JSON.stringify(loggedAgentProfile)); } catch (_) {}
         }
+        return;
       }
     }
 
@@ -590,10 +583,10 @@
     }
 
     const turniMappaResidenze = {
-      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "TERRA"],
+      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "C.S.D", "TERRA"],
       "maderno": ["T1", "T2", "M1", "TERRA"],
       "riva": ["R1", "R2", "R3", "R4", "CAR", "TERRA"],
-      "peschiera": ["P1", "P2", "P3", "CAP", "SR1", "SR2", "TERRA"]
+      "peschiera": ["P1", "P2", "P3", "CAP", "SR1", "SR2", "C.S.P", "S.S.", "TERRA"]
     };
 
     const serviziTerraPerResidenza = {
@@ -604,11 +597,15 @@
     const ordineServiziTerra = { DT: 1, AGB: 2, POND: 3, AGM: 1, AGT: 2, AGT1: 3, AGT2: 4, PONM: 5, IE: 6 };
     const etichetteServiziTerra = { AGB: "AgB", DT: "DT", POND: "PonD", AGM: "AgM", AGT: "AgT", AGT1: "AgT1", AGT2: "AgT2", PONM: "PonM", IE: "IE" };
 
-    function getCrewShiftKey(shiftValue) {
-      const cleanShift = ottieniTurnoPulito(shiftValue).toUpperCase();
+    function getCrewShiftKey(shiftValue, residence) {
+      const cleanShift = ottieniTurnoPulito(shiftValue, residence).toUpperCase();
       if (cleanShift === "TERRA" || /^LAV\.?$/.test(cleanShift)) {
-        const residenceKey = String(currentResidence || "").trim().toUpperCase();
+        const residenceKey = String(residence || currentResidence || "").trim().toUpperCase();
         return serviziTerraPerResidenza[residenceKey] ? `TERRA_${residenceKey}` : "TERRA";
+      }
+      if (/^C\.?S\.?$/.test(cleanShift)) {
+        const resKey = String(residence || currentResidence || "").trim().toUpperCase();
+        return resKey === "PESCHIERA" ? "C.S.P" : "C.S.D";
       }
       const groundResidence = Object.entries(serviziTerraPerResidenza)
         .find(([, shifts]) => shifts.includes(cleanShift))?.[0];
@@ -714,6 +711,9 @@
       "c-lav": "#c49a6c",
       "c-agm": "#f472b6",
       "c-agt": "#818cf8",
+      "c-csd": "#f43f5e",
+      "c-csp": "#ec4899",
+      "c-ss": "#0ea5e9",
       "c-other": "#94a3b8"
     };
 
@@ -740,7 +740,7 @@
       // Ore con decorrenza (es. turno 05/10/2026): stessa tabella di NaviDiaria,
       // cosi' non resta una copia ferma ai valori vecchi.
       // TERRA, L.D., CONG. ecc. -> LAV, LD, CON come nella tabella.
-      const wanted = code === "CAR" ? "CAR1" : (window.NaviShiftCompetence?.canonicalCode?.(code) || code).toUpperCase();
+      const wanted = code === "CAR" ? "CAR1" : (window.NaviShiftCompetence?.canonicalCode?.(code, currentResidence) || code).toUpperCase();
       const shared = window.NaviShiftCompetence?.shiftsFor(calInfo?.iso)?.find(s => String(s.code).toUpperCase() === wanted);
       if (shared) return formatShiftDurationText(shared.hours);
       return shiftDurations[code] || "";
@@ -858,9 +858,18 @@
     const crewGradeRank = agent => gradeRankMap[getGradeClass(agent.id, agent.agente, agent.qualifica)] || 99;
 
     function isRiposoShift(v) { const txt=String(v||"").toUpperCase().trim().replace(/\*/g,"").replace(/--/g,""); return ["","RIP","RIP.","RIPOSO","----"].includes(txt); }
-    function ottieniTurnoPulito(v) {
+    function ottieniTurnoPulito(v, residence) {
       if (isRiposoShift(v)) return "";
       let txt = String(v).toUpperCase().trim().replace(/\*/g, "").replace(/--/g, "");
+      const compact = txt.replace(/\s+/g, "");
+      const inner = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact) ? compact.slice(1, -1) : compact;
+      if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return "C.S.D";
+      if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return "C.S.P";
+      if (/^C\.?S\.?$/.test(inner)) {
+        const res = String(residence || (typeof currentResidence !== "undefined" ? currentResidence : "") || "").trim().toUpperCase();
+        return res === "PESCHIERA" ? "C.S.P" : res === "DESENZANO" ? "C.S.D" : "C.S.";
+      }
+      if (/^S\.?S\.?$/.test(inner)) return "S.S.";
 
       let match = txt.match(/(?:^C)?([DRMP]\d|BIS|PO(?:ND?|D)|PONM|AGB|AGM|AGT[12]?|T1|M1|DT|T2|CAR|CAP|SR[12])(?:C|$)/i);
       if (match && match[1]) {
@@ -886,6 +895,9 @@
       if (/^BIS/.test(uPulito)) return "c-bis";
       if (/^POND/.test(uPulito)) return "c-pond";
       if (/^AGB/.test(uPulito)) return "c-agb";
+      if (/^C\.?S\.?P\.?$/.test(uPulito)) return "c-csp";
+      if (/^C\.?S\.?D?\.?$/.test(uPulito)) return "c-csd";
+      if (/^S\.?S\.?$/.test(uPulito)) return "c-ss";
       if (uPulito.startsWith("CONG") || uPulito === "CON;") return "c-cong";
       if (uPulito === "FP" || uPulito === "F.P." || uPulito === "CORSO") return "c-fp";
       if (uPulito === "RF") return "c-rf";
@@ -1393,10 +1405,11 @@
           // conteggio minimo dell'equipaggio operativo.
           if (isBaristaProfile(agent)) return;
           const rawShift = getAgentShiftOnDate(agent, cal.iso);
-          if (isSameCrewShift(rawShift, cleanShift)) {
+          if (getCrewShiftKey(rawShift, residence) === cleanShift) {
             count++;
-            const rawUpper = String(rawShift).trim().toUpperCase();
-            if (residence !== currentResidence || rawUpper.startsWith("C") || rawUpper.endsWith("C")) {
+            const rawUpper = String(rawShift).trim().toUpperCase().replace(/\*/g, "");
+            const isCsPlain = /^C\.?S\.?[DP]?\.?$/.test(rawUpper);
+            if (residence !== currentResidence || (!isCsPlain && (rawUpper.startsWith("C") || rawUpper.endsWith("C")))) {
               hasTransfer = true;
             }
           }
@@ -1611,9 +1624,10 @@
             (agents || []).forEach(agent => {
               if (isBaristaProfile(agent)) return;
               const rawShift = getAgentShiftOnDate(agent, cal.iso);
-              if (isSameCrewShift(rawShift, shift)) {
-                const rawUpper = String(rawShift).trim().toUpperCase();
-                const isTransfer = residence !== currentResidence || rawUpper.startsWith("C") || rawUpper.endsWith("C");
+              if (getCrewShiftKey(rawShift, residence) === getCrewShiftKey(shift, currentResidence)) {
+                const rawUpper = String(rawShift).trim().toUpperCase().replace(/\*/g, "");
+                const isCsPlain = /^C\.?S\.?[DP]?\.?$/.test(rawUpper);
+                const isTransfer = residence !== currentResidence || (!isCsPlain && (rawUpper.startsWith("C") || rawUpper.endsWith("C")));
                 hasTransfer ||= isTransfer;
                 crew.push(agent.agente);
               }
@@ -1687,7 +1701,7 @@
           if (isBaristaProfile(agent)) return;
           if (loggedLocation && residence === loggedLocation.residence && rowIndex === loggedLocation.index) return;
           const rawShift = getAgentShiftOnDate(agent, calInfo.iso);
-          if (!isSameCrewShift(rawShift, selectedShift)) return;
+          if (getCrewShiftKey(rawShift, residence) !== getCrewShiftKey(selectedShift, currentResidence)) return;
 
           const tr = createRowDOM(agent, rowIndex, false, residence, true);
           tbody.appendChild(tr);

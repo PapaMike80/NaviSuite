@@ -31,7 +31,12 @@
     { code: 'BIS', hours: hm(12, 15), allowance: true, allowanceRate: 24, meal: true },
     // Servizi speciali (S.S. / SS): corse ed eventi speciali da O.d.S. (es. Andromeda 19/10/2026).
     // Di base 8h 30' / 1 BP / imbarco (il ticket puo' essere dovuto o meno a seconda dell'O.d.S.).
+    // Nelle giornate delle Crociere di Babbo Natale (O.d.S. 46/2026): 10h / 1 BP / imbarco.
     { code: 'S.S.', hours: hm(8, 30), allowance: false, allowanceRate: 24, meal: true, embark: true },
+    // Corsette di Natale (O.d.S. n. 46/2026): distinte per residenza cosi' equipaggi e ore restano separati
+    // anche quando il foglio turni riporta il codice unico C.S. (Desenzano 11h, Peschiera 10h 55', diaria 9%, 1 BP).
+    { code: 'C.S.D', hours: hm(11, 0), allowance: true, allowanceRate: 9, meal: true, embark: true },
+    { code: 'C.S.P', hours: hm(10, 55), allowance: true, allowanceRate: 9, meal: true, embark: true },
     { code: 'AgB', hours: hm(10, 25), allowance: false, allowanceRate: 24, meal: false },
     { code: 'PonD', hours: hm(9, 25), allowance: false, allowanceRate: 24, meal: false },
     { code: 'DT', hours: hm(9, 25), allowance: false, allowanceRate: 24, meal: false },
@@ -130,6 +135,51 @@
     return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12).getDay() === 5;
   }
 
+  // Calendario servizi natalizi (O.d.S. n. 46/2026):
+  // - Corsette di Natale (C.S. Desenzano e C.S. Peschiera): 5-8 dic 2026 e 19 dic 2026 - 6 gen 2027 (escluso 25/12).
+  // - Crociere di Babbo Natale (S.S. M/n Andromeda da Desenzano): 5-8 dic e 12-13 dic 2026.
+  // - Orari AgB: 9:30-13:00 / 13:50-19:20 (9h) nei giorni C.S.; 9:00-12:30 / 13:30-18:00 (8h) il 12-13 dic.
+  function isNataleCsDay(dateIso) {
+    const d = String(dateIso || '').slice(0, 10);
+    if (!d || d === '2026-12-25') return false;
+    return (d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-19' && d <= '2027-01-06');
+  }
+  function isBabboNataleDay(dateIso) {
+    const d = String(dateIso || '').slice(0, 10);
+    return (d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-12' && d <= '2026-12-13');
+  }
+  function isAgbNataleRidottoDay(dateIso) {
+    const d = String(dateIso || '').slice(0, 10);
+    return d === '2026-12-12' || d === '2026-12-13';
+  }
+  function nataleNaviFor(dateIso) {
+    const d = String(dateIso || '').slice(0, 10);
+    if (d >= '2026-12-05' && d <= '2026-12-08') {
+      return {
+        'C.S.D': { nave: 'Peler', scorta: 'Mantova' },
+        'C.S.P': { nave: 'S. Marco', scorta: 'Solferino' },
+        'S.S.': { nave: 'Andromeda' }
+      };
+    }
+    if (d >= '2026-12-12' && d <= '2026-12-13') {
+      return { 'S.S.': { nave: 'Andromeda' } };
+    }
+    if (d >= '2026-12-19' && d <= '2026-12-20') {
+      return {
+        'C.S.D': { nave: 'Peler', scorta: 'Mantova' },
+        'C.S.P': { nave: 'Ander', scorta: 'S. Marco' }
+      };
+    }
+    return {};
+  }
+  function serviceResidenceFor(code, dateIso) {
+    const c = canonicalCode(code);
+    if (c === 'C.S.D') return 'DESENZANO';
+    if (c === 'C.S.P') return 'PESCHIERA';
+    if (c === 'S.S.') return isBabboNataleDay(dateIso) ? 'DESENZANO' : 'PESCHIERA';
+    return '';
+  }
+
   // Applica sopra baseShifts (di norma la tabella eventualmente personalizzata
   // salvata sul dispositivo) le sole variazioni dei set con decorrenza <= data,
   // in ordine: un codice non toccato da nessun set resta con i suoi valori.
@@ -149,6 +199,17 @@
       const mod = shift?.stagioni?.[stagione];
       if (mod && typeof mod === 'object') merged.set(shift.code, { ...(merged.get(shift.code) || {}), ...mod });
     });
+    // Disposizioni natalizie O.d.S. n. 46/2026:
+    // - S.S. (Crociere di Babbo Natale, 5-8 dic e 12-13 dic): 10h / 1 BP / imbarco.
+    // - AgB: 9h nei giorni C.S. (5-8 dic e 19 dic - 6 gen escl. 25/12), 8h il 12-13 dic.
+    if (isBabboNataleDay(date) && merged.has('S.S.')) {
+      merged.set('S.S.', { ...merged.get('S.S.'), hours: hm(10, 0), allowance: false, meal: true, embark: true });
+    }
+    if (isNataleCsDay(date) && merged.has('AgB')) {
+      merged.set('AgB', { ...merged.get('AgB'), hours: hm(9, 0) });
+    } else if (isAgbNataleRidottoDay(date) && merged.has('AgB')) {
+      merged.set('AgB', { ...merged.get('AgB'), hours: hm(8, 0) });
+    }
     if (isFriday(date)) {
       merged.forEach(shift => { if (shift.code in FRIDAY_HOURS) shift.hours = FRIDAY_HOURS[shift.code]; });
     }
@@ -156,23 +217,30 @@
   }
 
   // Il foglio turni scrive Lavori, L.D. e congedo in piu' modi (TERRA, L.D.,
-  // CONG., CON;...): li riporta al codice della tabella.
-  function canonicalCode(code) {
+  // CONG., CON;...): li riporta al codice della tabella. Per C.S. (uguale per
+  // Desenzano e Peschiera sul foglio turni) distingue C.S.D e C.S.P dalla residenza.
+  function canonicalCode(code, residence) {
     const raw = String(code ?? '').trim();
     const upper = raw.toUpperCase();
+    const compact = upper.replace(/\s+/g, '');
     if (/^(?:LAV[.;]?|TERRA)$/.test(upper)) return 'LAV';
     if (/^L\.?D[.;]?$/.test(upper)) return 'LD';
     if (/^(?:CONG?\.?|CON[;/]|CONC\.?|CONGEDO)$/.test(upper)) return 'CON';
-    if (/^S\.?S\.?$/.test(upper)) return 'S.S.';
+    if (/^S\.?S\.?$/.test(compact)) return 'S.S.';
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(compact)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(compact)) return 'C.S.P';
+    if (/^C\.?S\.?$/.test(compact)) {
+      return String(residence || '').trim().toUpperCase() === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    }
     if (/^(?:MAL(?:ATTIA)?\.?)$/i.test(upper)) return 'Malattia';
     if (/^(?:RIP(?:OSO)?\.?)$/i.test(upper)) return 'Riposo';
     if (/^(?:F\.?P\.?|FP)$/i.test(upper)) return 'F.P.';
     return raw;
   }
 
-  function shiftForCode(code, dateIso, baseShifts) {
+  function shiftForCode(code, dateIso, baseShifts, residence) {
     const list = shiftsFor(dateIso, baseShifts);
-    const wanted = canonicalCode(code);
+    const wanted = canonicalCode(code, residence);
     const wantedUpper = wanted.toUpperCase();
     const upperCode = String(code ?? '').trim().toUpperCase();
     return list.find(shift => shift.code === code)
@@ -189,7 +257,10 @@
     return String(code || '').toUpperCase() === 'SR1';
   }
 
-  const api = { DEFAULT_SHIFTS, COMPETENCE_SETS, STAGIONI, stagioneDi, shiftsFor, shiftForCode, canonicalCode, todayIsoLocal, isFriday, aliscafo };
+  const api = {
+    DEFAULT_SHIFTS, COMPETENCE_SETS, STAGIONI, stagioneDi, shiftsFor, shiftForCode, canonicalCode, todayIsoLocal, isFriday, aliscafo,
+    isNataleCsDay, isBabboNataleDay, isAgbNataleRidottoDay, nataleNaviFor, serviceResidenceFor
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.NaviShiftCompetence = api;
 })(typeof window !== 'undefined' ? window : globalThis);

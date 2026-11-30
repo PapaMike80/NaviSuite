@@ -35,12 +35,10 @@
   const io = () => {
     const p = profilo();
     if (!p) return null;
-    const curOggi = oggi();
     const pid = String(p.id || '').toUpperCase();
-    const pname = String(p.name || p.agente || '').toUpperCase();
-    const isPedro = ['91', '92', 'AG_PEDRONI_M'].includes(pid) || /\bPEDRONI\b/i.test(pname);
-    const targetRes = isPedro ? (curOggi < '2026-10-05' ? 'DESENZANO' : 'MADERNO') : (p.residence || '');
-    const list = tuttiAgenti().filter(({ a }) => (pid && String(a.id || '').toUpperCase() === pid) || (pname && /\bPEDRONI\b/i.test(String(a.agente || ''))));
+    const pname = String(p.name || p.agente || '').trim().toUpperCase();
+    const targetRes = String(p.residence || '').trim();
+    const list = tuttiAgenti().filter(({ a }) => (pid && String(a.id || '').toUpperCase() === pid) || (pname && String(a.agente || '').trim().toUpperCase() === pname));
     if (targetRes) {
       const match = list.find(({ res }) => res.toUpperCase() === targetRes.toUpperCase());
       if (match) return match;

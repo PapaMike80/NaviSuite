@@ -36,7 +36,7 @@
     return [...base, ...state.turniNavi];
   }
   // Turni nave in servizio nel giorno / fermi (D3, D4... nell'orario invernale).
-  const TUTTI_I_TURNI = ['D1', 'D2', 'D3', 'D4', 'P1', 'P2', 'P3', 'R1', 'R2', 'R3', 'R4', 'M1', 'T1', 'T2', 'SR1', 'SR2', 'S.S.'];
+  const TUTTI_I_TURNI = ['D1', 'D2', 'D3', 'D4', 'P1', 'P2', 'P3', 'R1', 'R2', 'R3', 'R4', 'M1', 'T1', 'T2', 'SR1', 'SR2', 'C.S.D', 'C.S.P', 'S.S.'];
   // I turni dell'orario in vigore, piu' quelli ripresi dal Movimento (es. D3 o D4 estivi); fermi: tutti gli altri, anche quelli dell'orario estivo.
   const turniCodici = day => {
     const riprese = Object.keys(window.NaviStagione || {}).filter(code => !O.TURNI.includes(code) && code !== 'BIS' && O.inServizio(code, day));

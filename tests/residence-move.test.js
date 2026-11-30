@@ -53,5 +53,17 @@ Object.assign(imported.residenze.RIVA[0],{residenzaPrecedente:'RIVA',residenzaNu
 data=shared.applyProfileResidenceMoves(imported,profiles,{today:'2026-10-12'});
 assert.deepEqual(names(data.residenze.RIVA),['NERI O.']);
 assert.equal(data.residenze.RIVA[0].residenzaDal,'2026-10-19');
+
+// Annullamento dalla pagina Agenti: prevale anche su uno spostamento arrivato da un vecchio import PDF.
+const movedByImport=shared.applyProfileResidenceMoves(fresh(),{
+  a:{id:'91',name:'ROSSI M.',residenzaPrecedente:'DESENZANO',residenzaNuova:'MADERNO',residenzaDal:'2026-10-05'}
+},{today:'2026-11-30'});
+assert.ok(names(movedByImport.residenze.MADERNO).includes('ROSSI M.'));
+const restored=shared.applyProfileResidenceMoves(movedByImport,{
+  a:{id:'91',name:'ROSSI M.',residenzaAnnullata:true,residenzaFissa:'DESENZANO'}
+},{today:'2026-11-30'});
+assert.ok(names(restored.residenze.DESENZANO).includes('ROSSI M.'));
+assert.ok(!names(restored.residenze.MADERNO).includes('ROSSI M.'));
+assert.equal(restored.residenze.DESENZANO.find(a=>a.id==='91').residenzaNuova,undefined);
 console.log('cambio residenza da Agenti ok');
 

@@ -111,12 +111,39 @@ assert.strictEqual(O.inServizio('D3', '2026-09-01'), true);
 assert.deepStrictEqual(T.turniDelGiorno([{ data: '2026-11-11', corsa: 'SR1', stagione: 'ferma', fonte: 'movimento', attiva: true }], '2026-11-11'), {});
 assert.match(rest, /saveStagioneTurno/);
 O.stagioneDaRighe([]);
-// Supporto corsa e turno speciale S.S.
+// Supporto corsa e turno speciale S.S. e Corsette di Natale C.S.D / C.S.P
 const G = globalThis.NaviTurniGiorno;
 ['S.S.', 'S.S', 'CS.S.C', 'S.S.*', 's.s.'].forEach(raw => {
   assert.strictEqual(G.naveCode(raw), 'S.S.', `naveCode per ${raw}`);
   assert.strictEqual(G.coloreTurno(raw), '#0ea5e9', `coloreTurno per ${raw}`);
 });
+assert.strictEqual(G.naveCode('C.S.', 'DESENZANO'), 'C.S.D');
+assert.strictEqual(G.naveCode('C.S.', 'PESCHIERA'), 'C.S.P');
+assert.strictEqual(G.naveCode('CS', 'PESCHIERA'), 'C.S.P');
+assert.strictEqual(G.naveCode('C.S.D'), 'C.S.D');
+assert.strictEqual(G.naveCode('C.S.P'), 'C.S.P');
+assert.strictEqual(G.coloreTurno('C.S.D'), '#f43f5e');
+assert.strictEqual(G.coloreTurno('C.S.P'), '#ec4899');
 assert.ok(css.includes('data-code="S.S."'));
+assert.ok(css.includes('data-code="C.S.D"'));
+assert.ok(css.includes('data-code="C.S.P"'));
+// Equipaggi C.S. separati per residenza e Crociere di Babbo Natale attive nei giorni dell'O.d.S. 46/2026
+const csDay = '2026-12-05';
+assert.strictEqual(O.inServizio('C.S.D', csDay), true);
+assert.strictEqual(O.inServizio('C.S.P', csDay), true);
+assert.strictEqual(O.inServizio('S.S.', csDay), true);
+assert.strictEqual(O.inServizio('C.S.D', '2026-12-25'), false);
+assert.strictEqual(O.corseDelTurno('S.S.', csDay).length, 4);
+assert.strictEqual(T.turniDelGiorno([], csDay)['C.S.D'].nave, 'Peler');
+assert.strictEqual(T.turniDelGiorno([], csDay)['C.S.P'].nave, 'S. Marco');
+assert.strictEqual(T.turniDelGiorno([], csDay)['S.S.'].nave, 'Andromeda');
+const csCrew = G.equipaggi({
+  residenze: {
+    DESENZANO: [{ id: '10', agente: 'ROSSI', qualifica: 'capitano', turni: { [csDay]: 'C.S.' } }],
+    PESCHIERA: [{ id: '20', agente: 'BIANCHI', qualifica: 'capitano', turni: { [csDay]: 'C.S.' } }]
+  }
+}, csDay);
+assert.deepStrictEqual(csCrew.navi['C.S.D'].map(m => m.name), ['ROSSI']);
+assert.deepStrictEqual(csCrew.navi['C.S.P'].map(m => m.name), ['BIANCHI']);
 
 console.log('movimento ok');

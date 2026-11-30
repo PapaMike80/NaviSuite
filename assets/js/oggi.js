@@ -1,7 +1,7 @@
 (function(){
   'use strict';
   const COURSES={DESENZANO:['D1','D2','D3','D4','BIS'],MADERNO:['T1','T2','M1'],RIVA:['R1','R2','R3','R4','CAR'],PESCHIERA:['P1','P2','P3','SR1','SR2','CAP']};
-  const COURSE_COLORS={D1:'#58d8c5',D2:'#44b8f1',D3:'#b78cff',D4:'#f1a960',BIS:'#f1ce62',T1:'#75d992',T2:'#b0df64',M1:'#48c7ba',R1:'#e988b2',R2:'#efac73',R3:'#d782ef',R4:'#e67e7e',CAR:'#80b5ff',P1:'#80b5ff',P2:'#82d8ea',P3:'#71cdae',CAP:'#b8a2ff',SR1:'#e6cc75',SR2:'#f0b36b','S.S.':'#0ea5e9','S.S':'#0ea5e9',SS:'#0ea5e9'};
+  const COURSE_COLORS={D1:'#58d8c5',D2:'#44b8f1',D3:'#b78cff',D4:'#f1a960',BIS:'#f1ce62',T1:'#75d992',T2:'#b0df64',M1:'#48c7ba',R1:'#e988b2',R2:'#efac73',R3:'#d782ef',R4:'#e67e7e',CAR:'#80b5ff',P1:'#80b5ff',P2:'#82d8ea',P3:'#71cdae',CAP:'#b8a2ff',SR1:'#e6cc75',SR2:'#f0b36b','C.S.D':'#f43f5e','C.S.P':'#ec4899','S.S.':'#0ea5e9','S.S':'#0ea5e9',SS:'#0ea5e9'};
   // Numeri corsa e orari: assets/js/course-info.js (fonte unica).
   const ROLE_INFO=[
     [/capitano|comandante/i,'Capitano','#facc15',1],
@@ -34,16 +34,41 @@
   }
   const timeLabel=value=>{const date=new Date(Number(value)||value);return Number.isNaN(date.getTime())?'':date.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});};
   const norm=value=>String(value||'').trim().toLocaleUpperCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
-  const cleanShift=value=>{
-    const raw=String(value||'').trim().toUpperCase().replace(/[‐‑–—]/g,'-').replace(/\s+/g,'');
+  const isBabboNataleDay=iso=>{const d=String(iso||'').slice(0,10);return (d>='2026-12-05'&&d<='2026-12-08')||(d>='2026-12-12'&&d<='2026-12-13');};
+  const nataleDefaults=iso=>{
+    const d=String(iso||'').slice(0,10);
+    if(d>='2026-12-05'&&d<='2026-12-08')return [{corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'S. Marco'},{corsa:'S.S.',nave:'Andromeda'}];
+    if(d>='2026-12-12'&&d<='2026-12-13')return [{corsa:'S.S.',nave:'Andromeda'}];
+    if(d>='2026-12-19'&&d<='2026-12-20')return [{corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'Ander'}];
+    return [];
+  };
+  const cleanShift=(value,residence)=>{
+    const raw=String(value||'').trim().toUpperCase().replace(/[‐‑–—]/g,'-').replace(/\s+/g,'').replace(/\*$/,'');
     if(!raw||/^(RIP|RIPOSO|===|--+|CON|FP|F\.P\.|TERRA|LAV)$/.test(raw))return '';
+    const inner=/^C.+C$/.test(raw)&&!/^C\.?S\.?[DP]?\.?$/.test(raw)?raw.slice(1,-1):raw;
+    if(/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner))return 'C.S.D';
+    if(/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner))return 'C.S.P';
+    if(/^C\.?S\.?$/.test(inner))return String(residence||'').trim().toUpperCase()==='PESCHIERA'?'C.S.P':'C.S.D';
+    if(/^S\.?S\.?$/.test(inner))return 'S.S.';
     const direct=raw.match(/^C?(D[1-4]|BIS|T[12]|M1|R[1-4]|CAR\d*|P[1-3]|CAP\d*|SR[12])C?$/)?.[1];
     if(!direct)return '';
     const code=direct.replace(/\d+$/,'');
     return code==='CAR'||code==='CAP'?code:direct;
   };
-  const residenceForCourse=course=>Object.entries(COURSES).find(([,list])=>list.includes(course))?.[0]||'ALTRE CORSE';
-  const coursePosition=(residence,course)=>{const order=COURSES[residence]||[];const index=order.indexOf(course);return index<0?order.length:index};
+  const residenceForCourse=(course,iso)=>{
+    if(course==='C.S.D')return 'DESENZANO';
+    if(course==='C.S.P')return 'PESCHIERA';
+    if(course==='S.S.')return isBabboNataleDay(iso)?'DESENZANO':'PESCHIERA';
+    return Object.entries(COURSES).find(([,list])=>list.includes(course))?.[0]||'ALTRE CORSE';
+  };
+  const coursePosition=(residence,course)=>{
+    const order=COURSES[residence]||[];
+    const index=order.indexOf(course);
+    if(index>=0)return index;
+    if(course==='C.S.D'||course==='C.S.P')return order.length;
+    if(course==='S.S.')return order.length+1;
+    return order.length+2;
+  };
   const roleFor=agent=>{
     const value=String(agent?.qualifica||agent?.grado||agent?.role||'');
     return ROLE_INFO.find(([pattern])=>pattern.test(value))?.slice(1)||['Equipaggio','#94a3b8',99];
@@ -57,8 +82,8 @@
     const id=String(agent?.id||agent?.agent_uid||'');
     const byId=variationMap.get(`id:${id}`);const byName=variationMap.get(`name:${norm(agent?.agente||agent?.name)}`);
     const variation=byId?.get(iso)||byName?.get(iso);
-    if(variation!==undefined)return cleanShift(variation);
-    return cleanShift(agent?.turni?.[iso]);
+    if(variation!==undefined)return cleanShift(variation,agent?.__residence);
+    return cleanShift(agent?.turni?.[iso],agent?.__residence);
   }
   function buildVariationMap(data){
     const map=new Map();
@@ -76,7 +101,8 @@
       const key=String(agent?.agent_uid||agent?.id||norm(agent?.agente));if(!key||unique.has(key))return;unique.add(key);agents.push({...agent,__residence:residence});
     }));
     const cards=new Map();
-    const ensure=(course,residence)=>{if(!course)return null;const courseResidence=residenceForCourse(course);const key=`${courseResidence}:${course}`;if(!cards.has(key))cards.set(key,{course,residence:courseResidence==='ALTRE CORSE'?(residence||courseResidence):courseResidence,ship:'',mooring:'',crew:[]});return cards.get(key)};
+    const ensure=(course,residence)=>{if(!course)return null;const courseResidence=residenceForCourse(course,iso);const key=`${courseResidence}:${course}`;if(!cards.has(key))cards.set(key,{course,residence:courseResidence==='ALTRE CORSE'?(residence||courseResidence):courseResidence,ship:'',mooring:'',crew:[]});return cards.get(key)};
+    nataleDefaults(iso).forEach(item=>{const card=ensure(item.corsa);if(card&&!card.ship)card.ship=item.nave;});
     (data?.turni_navi||[]).filter(item=>String(item?.data||'').slice(0,10)===iso&&item?.attiva!==false).forEach(item=>{
       const course=cleanShift(item?.corsa||item?.turno);const card=ensure(course);if(card){const ship=validShip(item?.nave||item?.nome_nave);if(ship)card.ship=ship;const mooring=mooringFor(item);if(mooring)card.mooring=mooring;}
     });

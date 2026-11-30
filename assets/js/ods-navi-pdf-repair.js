@@ -6,15 +6,17 @@
   // Come in aggiornamenti.html: anche CAR, CAP, SR2, "CAR/SR2" (vale per
   // entrambe) e S.S. sono righe della tabella, altrimenti la riga vicina ne
   // prende i dati.
-  const COURSE_RE=/^(D[1-4]|BIS2?|T[12]|M1|R[1-4]|CAR1?|P[1-3]|CAP1?|SR[12I]|CAR1?\s*\/\s*SR2|S\.\s*S\.?)$/i;
-  const PESCHIERA_COURSE_RE=/^(P[1-3]|CAP|SR[I1]|BIS2)$/i;
+  const COURSE_RE=/^(D[1-4]|BIS2?|T[12]|M1|R[1-4]|CAR1?|P[1-3]|CAP1?|SR[12I]|CAR1?\s*\/\s*SR2|S\.\s*S\.?|C\.\s*S\.?\s*(?:DESENZANO|PESCHIERA|[DP])?)$/i;
+  const PESCHIERA_COURSE_RE=/^(P[1-3]|CAP|SR[I1]|BIS2|C\.?\s*S\.?\s*(?:PESCHIERA|P)?)$/i;
   const WEEKDAY_RE=/^(?:LUN(?:EDI)?|MAR(?:TEDI)?|MER(?:COLEDI)?|GIO(?:VEDI)?|VEN(?:ERDI)?|SAB(?:ATO)?|DOM(?:ENICA)?)'?$/i;
   const MOORING_RE=/^(?:PONT\.?|PONTILE|PONTILETTO|PORTO|LIDO|DARSENA|BANCHINA|BACINO|MOLO|ORMEGGIO|BOA|LUNGOLAGO)\b/i;
   const $=id=>document.getElementById(id);
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const canonCourse=value=>{
     const raw=String(value||'').trim().toUpperCase().replace(/\s+/g,'');
-    if(raw==='S.S')return 'S.S.';
+    if(raw==='S.S'||raw==='SS')return 'S.S.';
+    if(/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(raw))return 'C.S.D';
+    if(/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(raw))return 'C.S.P';
     if(raw==='CAP')return 'CAP1';
     if(raw==='SRI')return 'SR1';
     return raw;

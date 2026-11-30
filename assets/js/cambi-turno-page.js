@@ -247,7 +247,28 @@
       return location && location.residence === residence ? location.index : -1;
     }
 
+    function reconcileLoggedResidence() {
+      if (!loggedAgentProfile?.id || !globalData?.residenze) return;
+      const fixed = ["uffici", "bariste", "scali"];
+      if (fixed.includes(String(loggedAgentProfile.residence || "").toLowerCase())) return;
+      const today = new Date().toLocaleDateString('sv-SE');
+      for (const [residence, list] of Object.entries(globalData.residenze)) {
+        if (fixed.includes(String(residence || "").toLowerCase())) continue;
+        const agent = (list || []).find(item => String(item.id || '') === String(loggedAgentProfile.id));
+        if (!agent) continue;
+        const wanted = (agent.residenzaDal && agent.residenzaNuova && agent.residenzaPrecedente)
+          ? (today >= agent.residenzaDal ? agent.residenzaNuova : agent.residenzaPrecedente)
+          : residence;
+        if (wanted && loggedAgentProfile.residence !== wanted) {
+          loggedAgentProfile.residence = wanted;
+          try { localStorage.setItem(AGENT_LOGIN_STORAGE_KEY, JSON.stringify(loggedAgentProfile)); } catch (_) {}
+        }
+        return;
+      }
+    }
+
     function applyLoggedAgentProfile() {
+      reconcileLoggedResidence();
       if (isAnyBaristaProfile()) {
         if (!globalData?.residenze?.BARISTE?.length) return false;
         selectResidence("BARISTE");
@@ -294,10 +315,10 @@
     }
 
     const turniMappaResidenze = {
-      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "TERRA"],
+      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "C.S.D", "TERRA"],
       "maderno": ["T1", "T2", "M1", "TERRA"],
       "riva": ["R1", "R2", "R3", "R4", "CAR", "TERRA"],
-      "peschiera": ["P1", "P2", "P3", "CAP", "SR1", "TERRA"]
+      "peschiera": ["P1", "P2", "P3", "CAP", "SR1", "C.S.P", "S.S.", "TERRA"]
     };
 
     const serviziTerraPerResidenza = {
@@ -308,11 +329,15 @@
     const ordineServiziTerra = { AGB: 1, DT: 2, POND: 3, AGM: 1, AGT: 2, AGT1: 3, AGT2: 4, PONM: 5, IE: 6 };
     const etichetteServiziTerra = { AGB: "AgB", DT: "DT", POND: "PonD", AGM: "AgM", AGT: "AgT", AGT1: "AgT1", AGT2: "AgT2", PONM: "PonM", IE: "IE" };
 
-    function getCrewShiftKey(shiftValue) {
-      const cleanShift = ottieniTurnoPulito(shiftValue).toUpperCase();
+    function getCrewShiftKey(shiftValue, residence) {
+      const cleanShift = ottieniTurnoPulito(shiftValue, residence).toUpperCase();
       if (cleanShift === "TERRA" || /^LAV\.?$/.test(cleanShift)) {
-        const residenceKey = String(currentResidence || "").trim().toUpperCase();
+        const residenceKey = String(residence || currentResidence || "").trim().toUpperCase();
         return serviziTerraPerResidenza[residenceKey] ? `TERRA_${residenceKey}` : "TERRA";
+      }
+      if (/^C\.?S\.?$/.test(cleanShift)) {
+        const resKey = String(residence || currentResidence || "").trim().toUpperCase();
+        return resKey === "PESCHIERA" ? "C.S.P" : "C.S.D";
       }
       const groundResidence = Object.entries(serviziTerraPerResidenza)
         .find(([, shifts]) => shifts.includes(cleanShift))?.[0];
@@ -415,6 +440,9 @@
       "c-cong": "#a78bfa",
       "c-agb": "#60a5fa",
       "c-fp": "#94a3b8",
+      "c-csd": "#f43f5e",
+      "c-csp": "#ec4899",
+      "c-ss": "#0ea5e9",
       "c-other": "#94a3b8"
     };
 
@@ -440,7 +468,7 @@
       // Ore con decorrenza (es. turno 05/10/2026): stessa tabella di NaviDiaria,
       // cosi' non resta una copia ferma ai valori vecchi.
       // TERRA, L.D., CONG. ecc. -> LAV, LD, CON come nella tabella.
-      const wanted = code === "CAR" ? "CAR1" : (window.NaviShiftCompetence?.canonicalCode?.(code) || code).toUpperCase();
+      const wanted = code === "CAR" ? "CAR1" : (window.NaviShiftCompetence?.canonicalCode?.(code, currentResidence) || code).toUpperCase();
       const shared = window.NaviShiftCompetence?.shiftsFor(calInfo?.iso)?.find(s => String(s.code).toUpperCase() === wanted);
       if (shared) return formatShiftDurationText(shared.hours);
       return shiftDurations[code] || "";
@@ -529,10 +557,19 @@
       return map[q] || "grado-marinaio";
     }
 
-    function ottieniTurnoPulito(v) {
+    function ottieniTurnoPulito(v, residence) {
       if (!v) return "";
       let txt = v.toUpperCase().trim().replace(/\*/g, "").replace(/--/g, "");
       if (txt === "" || txt === "RIP" || txt === "RIP." || txt === "----" || txt === "---" || txt === "===") return "";
+      const compact = txt.replace(/\s+/g, "");
+      const inner = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact) ? compact.slice(1, -1) : compact;
+      if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return "C.S.D";
+      if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return "C.S.P";
+      if (/^C\.?S\.?$/.test(inner)) {
+        const res = String(residence || (typeof currentResidence !== "undefined" ? currentResidence : "") || "").trim().toUpperCase();
+        return res === "PESCHIERA" ? "C.S.P" : res === "DESENZANO" ? "C.S.D" : "C.S.";
+      }
+      if (/^S\.?S\.?$/.test(inner)) return "S.S.";
 
       let match = txt.match(/(?:^C)?([DRMP]\d|BIS|PO(?:ND?|D)|PONM|AGB|AGM|AGT[12]?|T1|M1|DT|T2|CAR|CAP|SR[12])(?:C|$)/i);
       if (match && match[1]) {
@@ -558,6 +595,9 @@
       if (/^BIS/.test(uPulito)) return "c-bis";
       if (/^POND/.test(uPulito)) return "c-pond";
       if (/^AGB/.test(uPulito)) return "c-agb";
+      if (/^C\.?S\.?P\.?$/.test(uPulito)) return "c-csp";
+      if (/^C\.?S\.?D?\.?$/.test(uPulito)) return "c-csd";
+      if (/^S\.?S\.?$/.test(uPulito)) return "c-ss";
       if (uPulito.startsWith("CONG") || uPulito === "CON;") return "c-cong";
       if (uPulito === "FP" || uPulito === "F.P." || uPulito === "CORSO") return "c-fp";
       return "c-other";
@@ -1345,7 +1385,7 @@
           if (loggedLocation && residence === loggedLocation.residence && rowIndex === loggedLocation.index) return;
           const shifts = agent.turni_settimanali[calInfo.weekKey] || [];
           const rawShift = shifts[dayIndex] || "rip";
-          if (!isSameCrewShift(rawShift, selectedShift)) return;
+          if (getCrewShiftKey(rawShift, residence) !== getCrewShiftKey(selectedShift, currentResidence)) return;
 
           const tr = createRowDOM(agent, rowIndex, false, residence, true);
           tbody.appendChild(tr);

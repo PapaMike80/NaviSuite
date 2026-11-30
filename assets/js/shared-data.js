@@ -186,8 +186,20 @@
         const agent = list.find(item => String(item.id) === id);
         const wanted = String(agent?.residence || '').trim();
         const current = String(profile.residence || '').trim();
-        if (!wanted || wanted === current || fixed.includes(wanted.toLowerCase()) || fixed.includes(current.toLowerCase())) return;
-        localStorage.setItem(key, JSON.stringify({ ...profile, residence: wanted }));
+        if (!wanted || fixed.includes(wanted.toLowerCase()) || fixed.includes(current.toLowerCase())) return;
+        const next = { ...profile, residence: wanted };
+        if (agent.residenzaNuova && agent.residenzaDal) {
+          next.residenzaPrecedente = String(agent.residenzaPrecedente || '');
+          next.residenzaNuova = String(agent.residenzaNuova);
+          next.residenzaDal = String(agent.residenzaDal);
+        } else {
+          delete next.residenzaPrecedente;
+          delete next.residenzaNuova;
+          delete next.residenzaDal;
+        }
+        if (JSON.stringify(next) !== JSON.stringify(profile)) {
+          localStorage.setItem(key, JSON.stringify(next));
+        }
       } catch (_) {}
     });
   }
@@ -519,14 +531,25 @@
     const agents = Object.values(data?.residenze || {}).flat();
     let moved = false;
     Object.values(overrides || {}).forEach(override => {
-      const after = String(override?.residenzaNuova || '').trim().toUpperCase();
-      const dal = String(override?.residenzaDal || '').slice(0, 10);
-      if (!after || !/^\d{4}-\d{2}-\d{2}$/.test(dal)) return;
-      const id = String(override.id || '').trim();
-      const name = normalizeAgentName(override.name);
+      const id = String(override?.id || '').trim();
+      const name = normalizeAgentName(override?.name);
       const target = (id && agents.find(agent => String(agent.id || '') === id)) ||
         (name ? agents.find(agent => normalizeAgentName(agent.agente) === name) : null);
       if (!target) return;
+      // Annullamento esplicito dalla pagina Agenti: prevale anche sugli spostamenti
+      // letti dai vecchi PDF dei turni (scheduleImports) e riporta alla residenza di origine.
+      if (override?.residenzaAnnullata === true || override?.residenzaFissa) {
+        const restore = String(override.residenzaFissa || target.residenzaPrecedente || '').trim().toUpperCase();
+        delete target.residenzaPrecedente;
+        delete target.residenzaNuova;
+        delete target.residenzaDal;
+        if (restore) moveAgentToResidence(data, target, restore);
+        moved = true;
+        return;
+      }
+      const after = String(override?.residenzaNuova || '').trim().toUpperCase();
+      const dal = String(override?.residenzaDal || '').slice(0, 10);
+      if (!after || !/^\d{4}-\d{2}-\d{2}$/.test(dal)) return;
       const before = String(override.residenzaPrecedente || residenceKeyOf(data, target) || '').trim().toUpperCase();
       if (!before || before === after) return;
       target.residenzaPrecedente = before;

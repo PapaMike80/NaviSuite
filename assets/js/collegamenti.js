@@ -223,16 +223,33 @@
   const SERVICE_RESIDENCES = {
     D1: 'Desenzano', D2: 'Desenzano', D3: 'Desenzano', D4: 'Desenzano', BIS: 'Desenzano',
     AGB: 'Desenzano', DT: 'Desenzano', POND: 'Desenzano', PT: 'Desenzano',
+    'C.S.D': 'Desenzano', CSD: 'Desenzano',
     T1: 'Maderno', T2: 'Maderno', M1: 'Maderno', AGM: 'Maderno', AGT: 'Maderno',
     AGT1: 'Maderno', AGT2: 'Maderno', PONM: 'Maderno',
-    R1: 'Riva', R2: 'Riva', R3: 'Riva', R4: 'Riva', CAR1: 'Riva',
+    R1: 'Riva', R2: 'Riva', R3: 'Riva', R4: 'Riva', CAR1: 'Riva', CAR: 'Riva',
     P1: 'Peschiera', P2: 'Peschiera', P3: 'Peschiera', CAP: 'Peschiera', CAP1: 'Peschiera',
-    SR1: 'Peschiera', SR2: 'Peschiera', IE: 'Peschiera', 'S.S.': 'Peschiera', SS: 'Peschiera'
+    SR1: 'Peschiera', SR2: 'Peschiera', IE: 'Peschiera', 'C.S.P': 'Peschiera', CSP: 'Peschiera',
+    'S.S.': 'Peschiera', SS: 'Peschiera'
   };
 
-  function residenzaDelServizio(code) {
+  function isBabboNataleDate(iso) {
+    const d = String(iso || '').slice(0, 10);
+    return (d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-12' && d <= '2026-12-13');
+  }
+  function cleanServiceCode(code) {
+    let raw = String(code || '').trim().toUpperCase().replace(/\*$/, '').replace(/\s+/g, '');
+    if (SERVICE_RESIDENCES[raw]) return raw;
+    if (raw.length > 2 && /^C.+C$/.test(raw) && !/^C\.?S\.?[DP]?\.?$/.test(raw)) raw = raw.slice(1, -1);
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(raw)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(raw)) return 'C.S.P';
+    if (/^S\.?S\.?$/.test(raw)) return 'S.S.';
+    return raw;
+  }
+
+  function residenzaDelServizio(code, iso) {
     if (!code) return null;
-    const clean = String(code).trim().toUpperCase().replace(/^C/, '').replace(/C$/, '').replace(/\*$/, '');
+    const clean = cleanServiceCode(code);
+    if (clean === 'S.S.' && isBabboNataleDate(iso)) return 'Desenzano';
     return SERVICE_RESIDENCES[clean] || null;
   }
 
@@ -241,13 +258,25 @@
 
   function orariTurno(code, iso) {
     if (!code) return null;
-    const clean = String(code).trim().toUpperCase().replace(/^C/, '').replace(/C$/, '').replace(/\*$/, '');
+    const clean = cleanServiceCode(code);
+
+    // O.d.S. n. 46/2026: Crociera di Babbo Natale (S.S. da Desenzano, presentazione 9:00, fine 18:00).
+    if (clean === 'S.S.' && isBabboNataleDate(iso)) {
+      return {
+        tipo: 'corsa',
+        inizio: '11:00',
+        fine: '18:00',
+        arrivoRichiesto: '09:00',
+        anticipoMin: 120,
+        sede: 'Desenzano'
+      };
+    }
 
     // 1. Corse nave da NaviCourseInfo (se disponibile)
     const CInfo = typeof window !== 'undefined' ? window.NaviCourseInfo : (typeof globalThis !== 'undefined' ? globalThis.NaviCourseInfo : null);
     const cData = CInfo?.info?.(clean, iso);
     if (cData?.firstDeparture) {
-      const sede = residenzaDelServizio(clean);
+      const sede = residenzaDelServizio(clean, iso);
       const startMin = minuti(cData.firstDeparture);
       const arrivoRichiestoMin = startMin != null ? Math.max(0, startMin - ANTICIPO_TRASFERTA_CORSA) : null;
       return {
@@ -264,7 +293,8 @@
     const T = typeof window !== 'undefined' ? window.NaviServiziTerra : (typeof globalThis !== 'undefined' ? globalThis.NaviServiziTerra : null);
     if (T?.DATA?.SERVIZI) {
       for (const res of Object.keys(T.DATA.SERVIZI)) {
-        const s = (T.DATA.SERVIZI[res] || []).find(r => String(r[0]).toUpperCase() === clean);
+        const list = typeof T.serviziDelGiorno === 'function' ? T.serviziDelGiorno(res, iso) : (T.DATA.SERVIZI[res] || []);
+        const s = list.find(r => String(r[0]).toUpperCase() === clean);
         if (s) {
           const inizioClean = String(s[1] || '').split(/[-–]/)[0].trim().replace('.', ':');
           const fineClean = String(s[2] || s[1] || '').split(/[-–]/).pop().trim().replace('.', ':');
@@ -327,7 +357,7 @@
         anticipoMin: anticipo
       };
     }
-    const sede = residenzaDelServizio(clean);
+    const sede = residenzaDelServizio(clean, iso);
     return sede ? { inizio: null, fine: null, sede, arrivoRichiesto: null } : null;
   }
 
@@ -335,7 +365,7 @@
     if (!shift || ['RIP', 'RIPOSO', 'MALATTIA', 'MAL'].includes(String(shift).toUpperCase())) return null;
     const daCasa = normalizzaResidenza(casa);
     const info = orariTurno(shift, iso);
-    const aSede = normalizzaResidenza(info?.sede || residenzaDelServizio(shift));
+    const aSede = normalizzaResidenza(info?.sede || residenzaDelServizio(shift, iso));
     const isTrasferta = Boolean(travel || (daCasa && aSede && daCasa !== aSede));
     if (!isTrasferta) return null;
 
