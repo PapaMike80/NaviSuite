@@ -277,21 +277,32 @@
     return [...map.values()];
   }
 
-  function normalizedImportedShift(value) {
+  function normalizedImportedShift(value, residence) {
     const raw = String(value ?? '').trim().toUpperCase().replace(/[‐‑–—]/g, '-');
     if (!raw || /^(?:RIP(?:\.|-*)?|RIPOSO|-{2,}|={2,})$/.test(raw)) return 'RIP';
     if (/^(?:CONG?\.?|CON[;/]|CONC\.?|C\.)$/.test(raw)) return 'CON';
     if (/^(?:LAV[.;]?|TERRA)$/.test(raw)) return 'LAV';
-    if (/^L\.?D[.;]?$/.test(raw)) return 'L.D.';
+    if (/^L\.?D[.;\/]?$/.test(raw)) return 'L.D.';
     if (/^F\.?P\.?-*$/.test(raw)) return 'F.P.';
+    const star = /\*$/.test(raw) ? '*' : '';
+    const compact = raw.replace(/\*+$/, '').replace(/\s+/g, '');
+    const res = String(residence || '').trim().toUpperCase();
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(compact)) return 'C.S.D' + star;
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(compact)) return 'C.S.P' + star;
+    if (/^C\.?S\.?$/.test(compact)) return (res === 'PESCHIERA' ? 'C.S.P' : res === 'DESENZANO' ? 'C.S.D' : 'C.S.') + star;
+    if (/^CC\.?S\.?DC$/.test(compact)) return 'CCSDC' + star;
+    if (/^CC\.?S\.?PC$/.test(compact)) return 'CCSPC' + star;
+    if (/^CC\.?S\.?C$/.test(compact)) return (res === 'DESENZANO' ? 'CCSPC' : 'CCSDC') + star;
+    if (/^S\.?S\.?$/.test(compact)) return 'S.S.' + star;
+    if (/^CS\.?S\.?C$/.test(compact)) return 'CSSC' + star;
     return raw.replace(/\.{2,}$/g, '.').replace(/-+$/g, '');
   }
 
   function normalizeScheduleShifts(data) {
-    Object.values(data?.residenze || {}).forEach(list => (list || []).forEach(agent => {
-      Object.keys(agent.turni || {}).forEach(iso => { agent.turni[iso] = normalizedImportedShift(agent.turni[iso]); });
+    Object.entries(data?.residenze || {}).forEach(([residence, list]) => (list || []).forEach(agent => {
+      Object.keys(agent.turni || {}).forEach(iso => { agent.turni[iso] = normalizedImportedShift(agent.turni[iso], residence); });
       Object.values(agent.turni_settimanali || {}).forEach(week => {
-        if (Array.isArray(week)) week.forEach((shift,index) => { week[index] = normalizedImportedShift(shift); });
+        if (Array.isArray(week)) week.forEach((shift,index) => { week[index] = normalizedImportedShift(shift, residence); });
       });
     }));
     return data;
@@ -436,8 +447,14 @@
     const legacyDesenzanoJune2026 = {
       65:'TIBILETTI F.',66:'BITTURINI D.',67:'GASPARINI F.',68:'BURDO A.',69:'BETTINI M.',70:'GRUMELLI M.',71:'GIACCI GL.',72:'AVANZINI A.',73:'GHIZZI E.',74:'ZENEGAGLIA D.',75:'COSTAMAGNA S.',76:'PROSPERO L.',77:'SCANNAPIECO A.',78:'CEFARIELLO G.',79:'SQUARZONI P.',80:'LA BELLA V.',81:'CAMPOSTRINI E.',82:'CHIMINELLI M.',83:'BARBIERI G.',84:'TANZI E.',85:'VALOTTI G.',86:'MONACO S.',87:'PEROTTI F.',88:'CAMPAGNARO R.',89:'FRANZONI F.',90:'DOLCERA L.',91:'PEDRONI M.',92:'STUMPO D.',93:'BARTOLI F.',94:'LONARDI N.',95:'SCALA L.',96:'BUTTURINI C.',97:'GARDANI R.',98:'BERSANELLI S.',99:'SCARMIGLIATI A.',100:'CACEFFO M.',101:'SPILLER M.',102:'BERGAMINI D.',103:'PAIOLA D.'
     };
+    const isSpecialNataleShift = code => /^(?:C\.?S\.?[DP]?\.?|CC\.?S\.?[DP]?C|S\.?S\.?|CS\.?S\.?C)\*?$/i.test(String(code || '').trim());
     active.forEach(batch => {
-      (batch.dates || []).forEach(iso => dateMap.set(iso, importedDate(iso, batch.tipo)));
+      const batchDates = Array.isArray(batch.dates) ? batch.dates : [];
+      const decIndexes = [];
+      batchDates.forEach((iso, idx) => { if (String(iso || '') >= '2026-12-01') decIndexes.push(idx); });
+      const sheetLacksNatale = batch.source === 'google_sheet' && decIndexes.length > 0 &&
+        !(batch.rows || []).some(row => decIndexes.some(idx => isSpecialNataleShift(row.turni?.[idx])));
+      batchDates.forEach(iso => dateMap.set(iso, importedDate(iso, batch.tipo)));
       (batch.rows || []).forEach(row => {
         const legacyBatch = !row.agent_uid && String(batch.inizio || '') === '2026-06-22' && String(batch.fine || '') === '2026-07-26';
         const legacyName = legacyBatch ? legacyDesenzanoJune2026[Number(row.id_agente)] : '';
@@ -465,8 +482,11 @@
         }
         if (!target) return;
         if (!target.turni) target.turni = {};
-        (batch.dates || []).forEach((iso, index) => {
-          target.turni[iso] = normalizedImportedShift(row.turni?.[index]);
+        const rowResidence = row.residenzaNuova || row.residenza || residenceKeyOf(data, target) || '';
+        batchDates.forEach((iso, index) => {
+          const nextShift = normalizedImportedShift(row.turni?.[index], rowResidence);
+          if (sheetLacksNatale && String(iso || '') >= '2026-12-01' && nextShift === 'RIP' && isSpecialNataleShift(target.turni[iso])) return;
+          target.turni[iso] = nextShift;
         });
         if (row.residenzaNuova && row.sposta !== false) {
           const dal = String(row.residenzaDal || batch.inizio || '').slice(0, 10);

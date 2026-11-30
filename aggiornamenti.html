@@ -976,18 +976,29 @@
       }
       return [...new Map(records.map(v=>[turnoNaveKey(v),v])).values()].sort((a,b)=>a.data.localeCompare(b.data)||a.corsa.localeCompare(b.corsa));
     }
-    function normalizeImportedShift(value){
+    function normalizeImportedShift(value,residence){
       const raw=String(value??'').trim().toUpperCase().replace(/[‐‑–—]/g,'-');
       if(!raw||/^(?:RIP(?:\.|-*)?|RIPOSO|-{2,}|={2,})$/.test(raw))return 'RIP';
       if(/^(?:CONG?\.?|CON[;/]|CONC\.?|C\.)$/.test(raw))return 'CON';
       if(/^(?:LAV[.;]?|TERRA)$/.test(raw))return 'LAV';
-      if(/^L\.?D[.;]?$/.test(raw))return 'L.D.';
+      if(/^L\.?D[.;\/]?$/.test(raw))return 'L.D.';
       if(/^F\.?P\.?-*$/.test(raw))return 'F.P.';
       // Abbreviazioni del turno PDF: c.c./c--- = congedo, crip--/crip./c.rip. = riposo, cF.P. = F.P., l.d/C = L.D.
       if(/^(?:C\.C\.|C-+)$/.test(raw))return 'CON';
       if(/^(?:CRIP[.-]*|C\.RIP\.?)$/.test(raw))return 'RIP';
       if(/^CF\.?P\.?-*$/.test(raw))return 'F.P.';
       if(/^L\.?D\.?\/C$/.test(raw))return 'L.D.';
+      const star=/\*$/.test(raw)?'*':'';
+      const compact=raw.replace(/\*+$/,'').replace(/\s+/g,'');
+      const res=String(residence||'').trim().toUpperCase();
+      if(/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(compact))return 'C.S.D'+star;
+      if(/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(compact))return 'C.S.P'+star;
+      if(/^C\.?S\.?$/.test(compact))return (res==='PESCHIERA'?'C.S.P':res==='DESENZANO'?'C.S.D':'C.S.')+star;
+      if(/^CC\.?S\.?DC$/.test(compact))return 'CCSDC'+star;
+      if(/^CC\.?S\.?PC$/.test(compact))return 'CCSPC'+star;
+      if(/^CC\.?S\.?C$/.test(compact))return (res==='DESENZANO'?'CCSPC':'CCSDC')+star;
+      if(/^S\.?S\.?$/.test(compact))return 'S.S.'+star;
+      if(/^CS\.?S\.?C$/.test(compact))return 'CSSC'+star;
       return raw.replace(/\.{2,}$/g,'.').replace(/-+$/g,'');
     }
     function datesBetween(start,end){
@@ -1100,7 +1111,7 @@
         return row;
       });
       if(!parsed.length)throw new Error('Nessun agente riconosciuto nel PDF');
-      parsed.forEach(row=>{while(row.turni.length<dates.length)row.turni.push('RIP');row.turni=row.turni.slice(0,dates.length).map(normalizeImportedShift)});
+      parsed.forEach(row=>{const res=row.residenzaNuova||row.residenza||'';while(row.turni.length<dates.length)row.turni.push('RIP');row.turni=row.turni.slice(0,dates.length).map(shift=>normalizeImportedShift(shift,res))});
       // Agenti in anagrafica ma assenti dal PDF (es. cessati): proposti come CONG
       // per tutto il periodo, da confermare in anteprima.
       const seen=new Set(parsed.map(row=>row.agent_uid));
@@ -1127,7 +1138,8 @@
       if(!pendingTurnImport)return null;
       const rows=[...$('turn-import-preview').querySelectorAll('[data-pending-turn]')].filter(tr=>tr.querySelector('[data-field=use]').checked).map(tr=>{
         const source=pendingTurnImport.rows[Number(tr.dataset.pendingTurn)];
-        const row={...source,turni:[...tr.querySelectorAll('[data-turn-day]')].map(input=>normalizeImportedShift(input.value))};
+        const res=source.residenzaNuova||source.residenza||'';
+        const row={...source,turni:[...tr.querySelectorAll('[data-turn-day]')].map(input=>normalizeImportedShift(input.value,res))};
         const move=tr.querySelector('[data-field=sposta]');if(move)row.sposta=move.checked;
         const qualifica=tr.querySelector('[data-field=qualifica]');if(qualifica)row.qualifica=qualifica.value;
         return row;

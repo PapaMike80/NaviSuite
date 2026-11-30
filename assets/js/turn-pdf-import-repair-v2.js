@@ -3,13 +3,24 @@
 
   const clean=value=>String(value||'').toLocaleUpperCase('it').normalize('NFD')
     .replace(/[\u0300-\u036f]/g,'').replace(/[Ɓɓ]/g,'B').replace(/[^A-Z0-9]+/g,'').trim();
-  const normalizeShift=value=>{
+  const normalizeShift=(value,residence='DESENZANO')=>{
     const raw=String(value??'').trim().toUpperCase().replace(/[‐‑–—]/g,'-');
     if(!raw||/^(?:RIP(?:\.|-*)?|RIPOSO|-{2,}|={2,})$/.test(raw))return 'RIP';
     if(/^(?:CONG?\.?|CON[;/]|CONC\.?|C\.)$/.test(raw))return 'CON';
     if(/^(?:LAV[.;]?|TERRA)$/.test(raw))return 'LAV';
-    if(/^L\.?D[.;]?$/.test(raw))return 'L.D.';
+    if(/^L\.?D[.;\/]?$/.test(raw))return 'L.D.';
     if(/^F\.?P\.?-*$/.test(raw))return 'F.P.';
+    const star=/\*$/.test(raw)?'*':'';
+    const compact=raw.replace(/\*+$/,'').replace(/\s+/g,'');
+    const res=String(residence||'').trim().toUpperCase();
+    if(/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(compact))return 'C.S.D'+star;
+    if(/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(compact))return 'C.S.P'+star;
+    if(/^C\.?S\.?$/.test(compact))return (res==='PESCHIERA'?'C.S.P':res==='DESENZANO'?'C.S.D':'C.S.')+star;
+    if(/^CC\.?S\.?DC$/.test(compact))return 'CCSDC'+star;
+    if(/^CC\.?S\.?PC$/.test(compact))return 'CCSPC'+star;
+    if(/^CC\.?S\.?C$/.test(compact))return (res==='DESENZANO'?'CCSPC':'CCSDC')+star;
+    if(/^S\.?S\.?$/.test(compact))return 'S.S.'+star;
+    if(/^CS\.?S\.?C$/.test(compact))return 'CSSC'+star;
     return raw.replace(/\.{2,}$/g,'.').replace(/-+$/g,'');
   };
   const escDate=value=>String(value||'').slice(0,10);
@@ -116,7 +127,7 @@
             if(normalizeShift(input.value)!==next){input.value=next;corrected++}
           });
           if(status){
-            status.textContent=`✓ Tibiletti verificato direttamente sulle 14 colonne del PDF${corrected?` · ${corrected} celle corrette`:''}.`;
+            status.textContent=`✓ Tibiletti verificato direttamente sulle ${inputs.length} colonne del PDF${corrected?` · ${corrected} celle corrette`:''}.`;
             status.className='status ok';
           }
         }catch(error){

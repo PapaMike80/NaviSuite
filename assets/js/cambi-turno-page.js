@@ -315,7 +315,7 @@
     }
 
     const turniMappaResidenze = {
-      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "C.S.D", "TERRA"],
+      "desenzano": ["D1", "D2", "D3", "D4", "BIS", "C.S.D", "S.S.", "TERRA"],
       "maderno": ["T1", "T2", "M1", "TERRA"],
       "riva": ["R1", "R2", "R3", "R4", "CAR", "TERRA"],
       "peschiera": ["P1", "P2", "P3", "CAP", "SR1", "C.S.P", "S.S.", "TERRA"]
@@ -562,11 +562,13 @@
       let txt = v.toUpperCase().trim().replace(/\*/g, "").replace(/--/g, "");
       if (txt === "" || txt === "RIP" || txt === "RIP." || txt === "----" || txt === "---" || txt === "===") return "";
       const compact = txt.replace(/\s+/g, "");
-      const inner = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact) ? compact.slice(1, -1) : compact;
+      const isTravel = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact);
+      const inner = isTravel ? compact.slice(1, -1) : compact;
       if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return "C.S.D";
       if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return "C.S.P";
       if (/^C\.?S\.?$/.test(inner)) {
         const res = String(residence || (typeof currentResidence !== "undefined" ? currentResidence : "") || "").trim().toUpperCase();
+        if (isTravel) return res === "DESENZANO" ? "C.S.P" : "C.S.D";
         return res === "PESCHIERA" ? "C.S.P" : res === "DESENZANO" ? "C.S.D" : "C.S.";
       }
       if (/^S\.?S\.?$/.test(inner)) return "S.S.";

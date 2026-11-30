@@ -109,13 +109,16 @@ function scheduleAssignment(raw,residence=activeAgent?.residence){
   if(/^(?:lav\.?|terra)$/i.test(cleaned))return {shift:'LAV',travel:false,supernumerary};
   if(/^rip\.?$/i.test(cleaned)||cleaned==='----'||!cleaned)return {shift:'Riposo',travel:false,supernumerary};
   if(/^mal/i.test(cleaned))return {shift:'Malattia',travel:false,supernumerary};
-  const canonical=value=>{
-    const resolved=window.NaviShiftCompetence?.canonicalCode?.(value,residence)||value;
+  const compact=cleaned.toUpperCase().replace(/\s+/g,'');
+  const wrappedTravel=/^C.+C$/.test(compact)&&!/^C\.?S\.?[DP]?\.?$/.test(compact);
+  const canonical=(value,travel=false)=>{
+    const resolved=window.NaviShiftCompetence?.canonicalCode?.(value,residence,{travel})||value;
     return SHIFTS.find(item=>item.code.toUpperCase()===String(resolved).toUpperCase())?.code||null;
   };
-  const direct=canonical(cleaned);if(direct)return {shift:direct,travel:false,supernumerary};
+  if(wrappedTravel){const shift=canonical(cleaned,true);if(shift)return {shift,travel:true,supernumerary}}
+  const direct=canonical(cleaned,false);if(direct)return {shift:direct,travel:false,supernumerary};
   const candidates=[cleaned.slice(1,-1),cleaned.slice(1),cleaned.slice(0,-1)];
-  for(const candidate of candidates){const shift=canonical(candidate);if(shift)return {shift,travel:true,supernumerary}}
+  for(const candidate of candidates){const shift=canonical(candidate,true);if(shift)return {shift,travel:true,supernumerary}}
   return {shift:cleaned,travel:false,supernumerary};
 }
 function normalizeScheduleShift(raw){return scheduleAssignment(raw).shift}
