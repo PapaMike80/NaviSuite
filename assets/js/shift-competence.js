@@ -219,18 +219,22 @@
   // Il foglio turni scrive Lavori, L.D. e congedo in piu' modi (TERRA, L.D.,
   // CONG., CON;...): li riporta al codice della tabella. Per C.S. (uguale per
   // Desenzano e Peschiera sul foglio turni) distingue C.S.D e C.S.P dalla residenza.
-  function canonicalCode(code, residence) {
+  function canonicalCode(code, residence, options) {
     const raw = String(code ?? '').trim();
     const upper = raw.toUpperCase();
-    const compact = upper.replace(/\s+/g, '');
+    const compact = upper.replace(/\s+/g, '').replace(/\*+$/, '');
+    const isTravel = Boolean(options?.travel) || (/^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact));
+    const inner = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact) ? compact.slice(1, -1) : compact;
     if (/^(?:LAV[.;]?|TERRA)$/.test(upper)) return 'LAV';
-    if (/^L\.?D[.;]?$/.test(upper)) return 'LD';
+    if (/^L\.?D[.;\/]?$/.test(upper)) return 'LD';
     if (/^(?:CONG?\.?|CON[;/]|CONC\.?|CONGEDO)$/.test(upper)) return 'CON';
-    if (/^S\.?S\.?$/.test(compact)) return 'S.S.';
-    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(compact)) return 'C.S.D';
-    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(compact)) return 'C.S.P';
-    if (/^C\.?S\.?$/.test(compact)) {
-      return String(residence || '').trim().toUpperCase() === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    if (/^S\.?S\.?$/.test(inner)) return 'S.S.';
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return 'C.S.P';
+    if (/^C\.?S\.?$/.test(inner)) {
+      const res = String(residence || '').trim().toUpperCase();
+      if (isTravel) return res === 'DESENZANO' ? 'C.S.P' : 'C.S.D';
+      return res === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
     }
     if (/^(?:MAL(?:ATTIA)?\.?)$/i.test(upper)) return 'Malattia';
     if (/^(?:RIP(?:OSO)?\.?)$/i.test(upper)) return 'Riposo';

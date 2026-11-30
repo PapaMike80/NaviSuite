@@ -317,8 +317,16 @@ function ultimoTurnoCaricato_() {
 // "cF.P." = F.P.; "l.d/C" = L.D. (gia' normalizzati: maiuscoli, senza "-" finali).
 const TURNO_PDF_CODES = Object.freeze({ 'C.C.': 'CON', 'C': 'CON', 'CRIP': 'RIP', 'CRIP.': 'RIP', 'C.RIP.': 'RIP', 'C.RIP': 'RIP', 'CF.P.': 'F.P.', 'CF.P': 'F.P.', 'L.D/C': 'L.D.', 'L.D./C': 'L.D.' });
 
-function turnoSheetCodes_(shifts, valid) {
-  const aliases = { RIPOSO: 'RIP', MALATTIA: 'MAL', IE: 'I.E.', SS: 'S.S.', FP: 'F.P.', CAR1: 'CAR', CAP1: 'CAP' };
+function turnoSheetCodes_(shifts, valid, residence) {
+  const aliases = {
+    RIPOSO: 'RIP', MALATTIA: 'MAL', IE: 'I.E.', FP: 'F.P.', CAR1: 'CAR', CAP1: 'CAP',
+    SS: 'S.S.', 'S.S': 'S.S.', 'S.S.': 'S.S.', CSSC: 'CSSC', 'CS.S.C': 'CSSC',
+    CS: 'C.S.', 'C.S': 'C.S.', 'C.S.': 'C.S.',
+    CSD: 'C.S.D', 'C.S.D.': 'C.S.D', CSP: 'C.S.P', 'C.S.P.': 'C.S.P',
+    CCSDC: 'CCSDC', 'CC.S.DC': 'CCSDC', CCSPC: 'CCSPC', 'CC.S.PC': 'CCSPC',
+    CCSC: 'CCSC', 'CC.S.C': 'CCSC'
+  };
+  const res = String(residence || '').trim().toUpperCase();
   const isValid = code => Boolean(code) && (!valid || valid[code] === true);
   const isTravelBase = code => isValid(code) && NO_VARIANT_CODES.indexOf(code) < 0 && isValid('C' + code + 'C');
   let travel = null;
@@ -331,6 +339,13 @@ function turnoSheetCodes_(shifts, valid) {
     code = aliases[code] || code;
     // Abbreviazioni del PDF del turno (indicazioni dell'ufficio, 02/10/2026).
     code = TURNO_PDF_CODES[code] || code;
+    // Corsette di Natale: C.S. si distingue per sede (C.S.D / C.S.P);
+    // in trasferta (cCSc / CCSC) si va sull'altro scalo.
+    if (code === 'C.S.' && (res === 'DESENZANO' || res === 'PESCHIERA')) {
+      code = res === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    } else if (code === 'CCSC') {
+      code = res === 'DESENZANO' ? 'CCSPC' : 'CCSDC';
+    }
     // Giorno successivo di una trasferta con lo stesso servizio.
     if (travel && code === travel) return { code: 'C' + code + 'C' + star };
     if (isValid(code)) { travel = null; return { code: code + star }; }
@@ -366,6 +381,7 @@ function allineaNuovoTurno_(force) {
     const normalized = header.map(normalizeHeader_);
     const uidIndex = normalized.indexOf('AGENTUID');
     const nameIndex = normalized.indexOf('AGENTE');
+    const residenceIndex = normalized.indexOf('RESIDENZA');
     const columnByDate = {};
     header.forEach((value, index) => { const iso = isoDate_(value); if (iso) columnByDate[iso] = index; });
 
@@ -399,7 +415,8 @@ function allineaNuovoTurno_(force) {
         const out = values.slice(first, last + 1);
         if (!row) return out;
         used[String(row.agent_uid || stableAgentUid_(row.agente))] = true;
-        const codes = turnoSheetCodes_(row.turni, valid);
+        const rowRes = row.residenzaNuova || row.residenza || (residenceIndex >= 0 ? values[residenceIndex] : '');
+        const codes = turnoSheetCodes_(row.turni, valid, rowRes);
         let rowChanged = false;
         wanted.forEach(item => {
           const decoded = codes[item.position] || { code: '' };
@@ -470,7 +487,7 @@ function normalizeShift_(value) {
   if (!raw || /^(?:RIP(?:\.|-*)?|RIPOSO|-{2,}|={2,})$/.test(raw)) return 'RIP';
   if (/^(?:CONG?\.?|CON[;/]|CONC\.?|C\.)$/.test(raw)) return 'CON';
   if (/^LAV[.;]?$/.test(raw)) return 'LAV';
-  if (/^L\.?D[.;]?$/.test(raw)) return 'L.D.';
+  if (/^L\.?D[.;\/]?$/.test(raw)) return 'L.D.';
   if (/^F\.?P\.?-*$/.test(raw)) return 'F.P.';
   return raw.replace(/\.{2,}$/g, '.').replace(/-+$/g, '');
 }
@@ -691,21 +708,31 @@ function agentsById_() {
 function appSheetCode_(entry) {
   const raw = String(entry && entry.shift || '').trim().toUpperCase();
   if (!raw) return '';
-  const aliases = { RIPOSO: 'RIP', MALATTIA: 'MAL', LD: 'L.D.', IE: 'I.E.', CAR1: 'CAR', CAP1: 'CAP', FP: 'F.P.', SS: 'S.S.' };
+  const aliases = { RIPOSO: 'RIP', MALATTIA: 'MAL', LD: 'L.D.', IE: 'I.E.', CAR1: 'CAR', CAP1: 'CAP', FP: 'F.P.', SS: 'S.S.', 'S.S': 'S.S.', CS: 'C.S.', 'C.S': 'C.S.', CSD: 'C.S.D', CSP: 'C.S.P' };
   const base = aliases[raw] || raw;
   if (NO_VARIANT_CODES.indexOf(base) >= 0) return base;
+  if (entry.travel === true) {
+    if (base === 'C.S.D') return 'CCSDC' + (entry.supernumerary === true ? '*' : '');
+    if (base === 'C.S.P') return 'CCSPC' + (entry.supernumerary === true ? '*' : '');
+    if (base === 'S.S.') return 'CSSC' + (entry.supernumerary === true ? '*' : '');
+  }
   return (entry.travel === true ? 'C' + base + 'C' : base) + (entry.supernumerary === true ? '*' : '');
 }
 
 // Elenco dei codici ammessi nel foglio (colonna E del tab "Codici validi");
 // null se il tab non c'e', e allora non si filtra.
+// Include sempre i codici natalizi/speciali ufficiali (C.S.D, C.S.P, S.S. e trasferte)
+// cosi' un turno PDF non viene mai scartato anche prima di aggiornare il tab.
+const BUILTIN_SPECIAL_CODES = ['C.S.', 'C.S.D', 'C.S.P', 'CCSDC', 'CCSPC', 'CCSC', 'S.S.', 'CSSC', 'CAGBC'];
 function codiciValidiFoglio_() {
   const tab = SpreadsheetApp.getActive().getSheetByName('Codici validi');
   if (!tab || tab.getLastRow() < 2) return null;
   const valid = {};
   tab.getRange(2, 5, tab.getLastRow() - 1, 1).getDisplayValues()
     .forEach(([value]) => { const code = String(value || '').trim().toUpperCase(); if (code) valid[code] = true; });
-  return Object.keys(valid).length ? valid : null;
+  if (!Object.keys(valid).length) return null;
+  BUILTIN_SPECIAL_CODES.forEach(code => { valid[code] = true; });
+  return valid;
 }
 
 // ---- Anagrafica: residenze e cambi di residenza ----------------------------
@@ -1167,6 +1194,9 @@ const SHIFT_COLORS = Object.freeze({
   BIS: '#5ec4d4',
   POND: '#f08080',
   AGB: '#60a5fa',
+  CSD: '#f43f5e',
+  CSP: '#ec4899',
+  SS: '#0ea5e9',
   CONG: '#a78bfa',
   FP: '#94a3b8',
   RF: '#84cc16',
@@ -1183,7 +1213,11 @@ const SHIFT_COLOR_KEYS = Object.freeze({
   // Riva
   R1: 'D1', R2: 'D2', R3: 'D3', R4: 'D4', CAR: 'BIS',
   // Peschiera
-  P1: 'D1', P2: 'D2', P3: 'D3', P4: 'D4', CAP: 'BIS', SR1: 'BIS', SR2: 'D4'
+  P1: 'D1', P2: 'D2', P3: 'D3', P4: 'D4', CAP: 'BIS', SR1: 'BIS', SR2: 'D4',
+  // Natale / speciali
+  'C.S.D': 'CSD', CSD: 'CSD', 'C.S.': 'CSD', CS: 'CSD',
+  'C.S.P': 'CSP', CSP: 'CSP',
+  'S.S.': 'SS', SS: 'SS'
 });
 
 function coloraTurni() {
@@ -1285,7 +1319,10 @@ function shiftColor_(value) {
   if (shift === 'CON' || /^CONG/.test(shift)) return SHIFT_COLORS.CONG;
   if (shift === 'F.P.' || shift === 'CORSO') return SHIFT_COLORS.FP;
   if (shift === 'RF') return SHIFT_COLORS.RF;
-  const clean = shift.replace(/\*/g, '');
+  const clean = shift.replace(/\*/g, '').replace(/\s+/g, '');
+  if (/^C?C\.?S\.?PC?$/.test(clean) && /P/.test(clean)) return SHIFT_COLORS.CSP;
+  if (/^C?C\.?S\.?D?\.?C?$/.test(clean)) return SHIFT_COLORS.CSD;
+  if (/^C?S\.?S\.?C?$/.test(clean)) return SHIFT_COLORS.SS;
   const match = clean.match(/^C?(D[1-4]|BIS|DT|AGB|PO(?:ND?|D)|T[12]|M1|AGT[12]?|AGM|PONM|R[1-4]|CAR|P[1-4]|CAP|SR[12])C?$/);
   if (!match) return SHIFT_COLORS.OTHER;
   // "CPODC"/"CPONC" sono forme abbreviate di "CPONDC" (pontile Desenzano).

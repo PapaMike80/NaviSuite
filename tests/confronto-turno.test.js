@@ -37,4 +37,11 @@ assert.strictEqual(sameShift('L.D.', 'LD'), true, 'L.D. and LD must be recognize
 assert.strictEqual(sameShift('RIP', 'rip'), true, 'RIP and rip must be recognized as the same shift');
 assert.strictEqual(sameShift('LAV', 'D1'), false, 'LAV and D1 are different');
 
+// Test 4: C.S., S.S., cCSc, cSSc preservati e distinti per residenza in confronto-turno, shared-data, aggiornamenti e sheet-sync
+assert.ok(confrontoSrc.includes("if (/^C\\.?S$/.test(compact))"), 'confronto-turno.js deve preservare C.S. e distinguerlo per residenza');
+assert.ok(confrontoSrc.includes("if (/^S\\.?S$/.test(compact)) return 'S.S.' + star;"), 'confronto-turno.js deve preservare S.S. con il punto finale');
+assert.ok(sharedDataSrc.includes('sheetLacksNatale'), 'shared-data.js deve proteggere C.S./S.S. del PDF se il Foglio Google non li ha ancora');
+const sheetSyncSrc = fs.readFileSync(path.join(__dirname, '../tools/navisuite-sheet-sync-apps-script.gs'), 'utf8');
+assert.ok(sheetSyncSrc.includes('BUILTIN_SPECIAL_CODES'), 'Apps Script deve includere C.S.D/C.S.P/S.S./CCSDC/CSSC nei codici validi');
+
 console.log('confronto-turno tests passed ok');

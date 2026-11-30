@@ -20,14 +20,25 @@
 
   // Stesse classi colore della pagina Turni (naviturni-page.js: classify / pill)
   const isRip = v => ['', 'RIP', 'RIP.', 'RIPOSO', '----'].includes(String(v || '').toUpperCase().trim().replace(/\*/g, '').replace(/--/g, ''));
-  function pulito(v) {
+  function pulito(v, res) {
     if (isRip(v)) return '';
     const txt = String(v).toUpperCase().trim().replace(/\*/g, '').replace(/--/g, '');
+    const compact = txt.replace(/\s+/g, '');
+    const isTravel = /^C.+C$/.test(compact) && !/^C\.?S\.?[DP]?\.?$/.test(compact);
+    const inner = isTravel ? compact.slice(1, -1) : compact;
+    if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return 'C.S.D';
+    if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return 'C.S.P';
+    if (/^C\.?S\.?$/.test(inner)) {
+      const r = String(res || '').trim().toUpperCase();
+      if (isTravel) return r === 'DESENZANO' ? 'C.S.P' : 'C.S.D';
+      return r === 'PESCHIERA' ? 'C.S.P' : r === 'DESENZANO' ? 'C.S.D' : 'C.S.';
+    }
+    if (/^S\.?S\.?$/.test(inner)) return 'S.S.';
     const m = txt.match(/(?:^C)?([DRMP]\d|BIS|PO(?:ND?|D)|PONM|AGB|AGM|AGT[12]?|T1|M1|DT|T2|CAR|CAP|SR[12])(?:C|$)/i);
     return m && m[1] ? m[1].toUpperCase().replace(/^PO[ND]$/, 'POND') : txt;
   }
-  function classe(v) {
-    const u = pulito(v);
+  function classe(v, res) {
+    const u = pulito(v, res);
     if (u === '') return 'c-rip';
     if (/^[DRP]1/.test(u) || /^T1/.test(u)) return 'c-d1';
     if (/^[DRP]2/.test(u) || /^T2/.test(u)) return 'c-d2';
@@ -37,6 +48,9 @@
     if (/^BIS/.test(u)) return 'c-bis';
     if (/^POND/.test(u)) return 'c-pond';
     if (/^AGB/.test(u)) return 'c-agb';
+    if (/^C\.?S\.?P\.?$/.test(u)) return 'c-csp';
+    if (/^C\.?S\.?D?\.?$/.test(u)) return 'c-csd';
+    if (/^S\.?S\.?$/.test(u)) return 'c-ss';
     if (u.startsWith('CONG') || u === 'CON;') return 'c-cong';
     if (u === 'FP' || u === 'F.P.' || u === 'CORSO') return 'c-fp';
     if (u === 'RF') return 'c-rf';
@@ -45,24 +59,36 @@
     if (/^AGT/.test(u)) return 'c-agt';
     return 'c-other';
   }
-  function pill(v) {
+  function pill(v, res) {
     if (v === '' || v == null) return '<span class="cell-pill c-rip">—</span>';
     if (isRip(v)) return '<span class="cell-pill c-rip">rip</span>';
     const txt = /^(?:LAV|TERRA)$/i.test(String(v).trim().replace(/[;,.]+$/, '')) ? 'LAV' : v;
-    return `<span class="cell-pill ${classe(v)}">${esc(txt)}</span>`;
+    return `<span class="cell-pill ${classe(v, res)}">${esc(txt)}</span>`;
   }
 
-  const canonicalShift = v => {
-    const s = String(v ?? '').trim().toUpperCase().replace(/[‐‑–—]/g, '-').replace(/[;,.]+$/, '');
+  const canonicalShift = (v, residence) => {
+    const raw = String(v ?? '').trim().toUpperCase().replace(/[‐‑–—]/g, '-');
+    const star = /\*$/.test(raw) ? '*' : '';
+    const s = raw.replace(/\*+$/, '').replace(/[;,.]+$/, '');
     if (s === 'TERRA') return 'LAV';
-    if (/^L\.?D$/.test(s)) return 'L.D.';
+    if (/^L\.?D\/?$/.test(s)) return 'L.D.';
     if (/^F\.?P$/.test(s)) return 'F.P.';
     if (/^CONG?$/.test(s)) return 'CON';
-    return s;
+    const compact = s.replace(/\s+/g, '');
+    const res = String(residence || '').trim().toUpperCase();
+    if (/^C\.?S\.?D$/.test(compact)) return 'C.S.D' + star;
+    if (/^C\.?S\.?P$/.test(compact)) return 'C.S.P' + star;
+    if (/^C\.?S$/.test(compact)) return (res === 'PESCHIERA' ? 'C.S.P' : res === 'DESENZANO' ? 'C.S.D' : 'C.S.') + star;
+    if (/^CC\.?S\.?DC$/.test(compact)) return 'CCSDC' + star;
+    if (/^CC\.?S\.?PC$/.test(compact)) return 'CCSPC' + star;
+    if (/^CC\.?S\.?C$/.test(compact)) return (res === 'DESENZANO' ? 'CCSPC' : 'CCSDC') + star;
+    if (/^S\.?S$/.test(compact)) return 'S.S.' + star;
+    if (/^CS\.?S\.?C$/.test(compact)) return 'CSSC' + star;
+    return s + star;
   };
-  const sameShift = (a, b) => {
+  const sameShift = (a, b, residence) => {
     if (isRip(a) && isRip(b)) return true;
-    return canonicalShift(a) === canonicalShift(b);
+    return canonicalShift(a, residence) === canonicalShift(b, residence);
   };
 
   function costruisci(batch, hook) {
@@ -76,17 +102,17 @@
     let diffCells = 0, diffAgents = 0, newAgents = 0, missing = 0;
     batch.rows.forEach(row => {
       const current = byUid.get(String(row.agent_uid));
+      const res = String(row.residenzaNuova || row.residenza || current?.residence || '').toUpperCase();
       const cells = cols.map(c => {
-        const nuovo = row.turni[c.i] ?? 'RIP';
-        const vecchio = current && c.inBozza ? hook.shift(current.turni?.[c.iso]) : null;
-        return { nuovo, vecchio, diff: current && !row.assente ? (c.inBozza ? !sameShift(nuovo, vecchio) : false) : !current };
+        const nuovo = canonicalShift(row.turni[c.i] ?? 'RIP', res);
+        const vecchio = current && c.inBozza ? hook.shift(current.turni?.[c.iso], res) : null;
+        return { nuovo, vecchio, diff: current && !row.assente ? (c.inBozza ? !sameShift(nuovo, vecchio, res) : false) : !current };
       });
       const nDiff = cells.filter(c => c.diff).length;
       if (!current) newAgents++;
       if (row.assente) missing++;
       if (current) diffCells += nDiff;
       if (current && nDiff) diffAgents++;
-      const res = String(row.residenzaNuova || row.residenza || current?.residence || '').toUpperCase();
       if (!groups.has(res)) groups.set(res, []);
       groups.get(res).push({ row, current, cells, nDiff, res });
     });
@@ -170,7 +196,10 @@
     const hook = window.NaviConfrontoHook, file = $('cmp-file').files?.[0];
     if (!hook?.importa || !file || !view) return avviso('Carica e confronta prima il PDF.', 'warn');
     const tipo = $('cmp-tipo').value, { batch } = view;
-    (batch.rows || []).forEach(r => { if (Array.isArray(r.turni)) r.turni = r.turni.map(t => canonicalShift(t)); });
+    (batch.rows || []).forEach(r => {
+      const res = String(r.residenzaNuova || r.residenza || '').toUpperCase();
+      if (Array.isArray(r.turni)) r.turni = r.turni.map(t => canonicalShift(t, res));
+    });
     if (!confirm(`Importo il turno dal ${itData(batch.inizio)} al ${itData(batch.fine)} come ${tipo === 'bozza' ? 'BOZZA' : 'TURNO UFFICIALE'}?`)) return;
     btn.disabled = true; avviso('Importazione in corso…', 'ok');
     try {
@@ -219,8 +248,8 @@
         ].filter(Boolean).join('');
         body += `<tr class="${r.nDiff && r.current ? 'has-diff' : ''}${r.current ? '' : ' agente-nuovo'}"><td class="td-name"><span class="agent-name-text">${esc(r.row.agente)}</span>${badges}</td>${r.cells.map((c, i) => {
           const cls = [cols[i].dow === 1 ? 'week-start' : '', cols[i].dow === 0 ? 'week-end' : '', c.diff && r.current ? 'cmp-cell-diff' : '', cols[i].inBozza ? '' : 'senza-bozza'].filter(Boolean).join(' ');
-          const was = c.diff && r.current && c.vecchio !== null ? `<span class="cmp-was" title="Nella bozza">era ${esc(isRip(c.vecchio) ? 'rip' : canonicalShift(c.vecchio))}</span>` : '';
-          return `<td class="${cls}">${pill(c.nuovo)}${was}</td>`;
+          const was = c.diff && r.current && c.vecchio !== null ? `<span class="cmp-was" title="Nella bozza">era ${esc(isRip(c.vecchio) ? 'rip' : canonicalShift(c.vecchio, r.res))}</span>` : '';
+          return `<td class="${cls}">${pill(c.nuovo, r.res)}${was}</td>`;
         }).join('')}</tr>`;
       });
     });

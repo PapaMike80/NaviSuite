@@ -35,7 +35,7 @@
 #confronto-turno .c-cong{color:var(--cong);background:var(--cong-bg)}#confronto-turno .c-agb{color:var(--agb);background:var(--agb-bg)}
 #confronto-turno .c-fp{color:var(--fp);background:var(--fp-bg)}#confronto-turno .c-rf{color:var(--rf);background:var(--rf-bg)}
 #confronto-turno .c-lav{color:var(--lav);background:var(--lav-bg)}#confronto-turno .c-agm{color:var(--agm);background:var(--agm-bg)}
-#confronto-turno .c-agt{color:var(--agt);background:var(--agt-bg)}#confronto-turno .c-other{color:var(--other);background:var(--other-bg)}
+#confronto-turno .c-agt{color:var(--agt);background:var(--agt-bg)}#confronto-turno .c-csd{color:#f43f5e;background:rgba(244,63,94,.18)}#confronto-turno .c-csp{color:#ec4899;background:rgba(236,72,153,.18)}#confronto-turno .c-ss{color:#0ea5e9;background:rgba(14,165,233,.18)}#confronto-turno .c-other{color:var(--other);background:var(--other-bg)}
 /* differenze: rosso */
 .cmp-table td.cmp-cell-diff{background:rgba(251,113,133,.18)!important;box-shadow:inset 0 0 0 2px #fb7185}
 .cmp-table td.cmp-cell-diff .cell-pill{outline:2px solid #fb7185;outline-offset:1px}

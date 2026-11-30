@@ -24,10 +24,17 @@
   function naveCode(value, residence) {
     const raw = String(value || '').trim().toUpperCase().replace(/[‐‑–—]/g, '-').replace(/\s+/g, '');
     const unwrapped = raw.replace(/\*$/, '');
-    const inner = /^C.+C$/.test(unwrapped) && !/^C\.?S\.?[DP]?\.?$/.test(unwrapped) ? unwrapped.slice(1, -1) : unwrapped;
+    const isTravel = /^C.+C$/.test(unwrapped) && !/^C\.?S\.?[DP]?\.?$/.test(unwrapped);
+    const inner = isTravel ? unwrapped.slice(1, -1) : unwrapped;
     if (/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner)) return 'C.S.D';
     if (/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner)) return 'C.S.P';
-    if (/^C\.?S\.?$/.test(inner)) return String(residence || '').trim().toUpperCase() === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    if (/^C\.?S\.?$/.test(inner)) {
+      const res = String(residence || '').trim().toUpperCase();
+      // In trasferta (cCSc / CCSC): Peschiera va sulla C.S. di Desenzano (C.S.D), Desenzano su Peschiera (C.S.P).
+      if (isTravel) return res === 'DESENZANO' ? 'C.S.P' : 'C.S.D';
+      return res === 'PESCHIERA' ? 'C.S.P' : 'C.S.D';
+    }
+    if (/^S\.?S\.?$/.test(inner)) return 'S.S.';
     const code = raw.match(/^C?(D[1-4]|BIS|T[12]|M1|R[1-4]|P[1-3]|SR[12]|S\.?S\.?)C?\*?$/)?.[1];
     if (/^S\.?S\.?$/.test(code)) return 'S.S.';
     return code || '';

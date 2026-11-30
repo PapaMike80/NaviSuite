@@ -93,8 +93,9 @@
     const vars = G.variazioniTurno ? G.variazioniTurno(curSchedule, code, day, []) : [];
     const varHtml = G.formattaPastiglieVariazioni ? G.formattaPastiglieVariazioni(vars, 'nt') : '';
     if (!code || RIPOSO.test(code)) return testa('Riposo', `${giorno} · tocca un turno per vedere l'equipaggio`, '', varHtml);
-    const nave = G.naveCode(code), ore = oreTurno(nave || code, day);
-    const riga = (curSchedule?.turni_navi || []).filter(r => String(r?.data || '').slice(0, 10) === day && G.naveCode(r?.corsa) === nave && r?.attiva !== false).pop();
+    const res = scelta?.res || mio?.res || (typeof currentResidence !== 'undefined' ? currentResidence : '');
+    const nave = G.naveCode(code, res), ore = oreTurno(nave || code, day);
+    const riga = (curSchedule?.turni_navi || []).filter(r => String(r?.data || '').slice(0, 10) === day && G.naveCode(r?.corsa, res) === nave && r?.attiva !== false).pop();
     const durata = ore ? `${Math.floor(ore)} h${Math.round((ore % 1) * 60) ? ` ${String(Math.round((ore % 1) * 60)).padStart(2, '0')}'` : ''}` : '';
     let crew = [];
     try { const eq = G.equipaggi(curSchedule, day); crew = nave ? (eq.navi[nave] || []) : (eq.terra[G.terraCode(code)] || []).map(name => ({ name, grado: ['', '#94a3b8', 9] })); } catch { crew = []; }
@@ -104,7 +105,6 @@
     const crewVars = G.variazioniTurno ? G.variazioniTurno(curSchedule, code, day, crew) : [];
     const crewVarHtml = G.formattaPastiglieVariazioni ? G.formattaPastiglieVariazioni(crewVars, 'nt') : '';
     const chip = `<span class="chip" style="--c:${G.coloreTurno(code)}">${esc(code)}</span>`;
-    const res = scelta?.res || mio?.res || (typeof currentResidence !== 'undefined' ? currentResidence : '');
     const [inizio, fine] = orarioServizio(code, nave, res, day, riga);
     const quando = inizio && fine ? `${ora(inizio)} – ${ora(fine)}${durata ? ` (${durata})` : ''}` : durata;
     return testa(`${chip} ${esc(riga?.nave || (nave ? 'Nave non indicata' : ''))}`, [giorno, quando].filter(Boolean).join(' · '), nomi, crewVarHtml);
@@ -225,8 +225,9 @@
     // si accendono (bagliore esterno che pulsa) tutte le bolle della stessa corsa in quel giorno, la mia compresa
     document.querySelectorAll('.nt-pulsa').forEach(x => x.classList.remove('nt-pulsa'));
     if (cal && scelta?.code) {
-      const chiave = c => { const t = String(c || '').trim().toUpperCase(); return G.naveCode(t) || t; }, k = chiave(scelta.code);
-      document.querySelectorAll(`#tbody td[data-col="${cal.col}"] .cell-pill, .date-header th[data-col="${cal.col}"] .nt-mt`).forEach(b => { if (chiave(b.textContent) === k) b.classList.add('nt-pulsa'); });
+      const curRes = scelta?.res || (typeof currentResidence !== 'undefined' ? currentResidence : '');
+      const chiave = (c, r) => { const t = String(c || '').trim().toUpperCase(); return G.naveCode(t, r) || t; }, k = chiave(scelta.code, curRes);
+      document.querySelectorAll(`#tbody td[data-col="${cal.col}"] .cell-pill, .date-header th[data-col="${cal.col}"] .nt-mt`).forEach(b => { const rowRes = b.closest('tr')?.dataset?.residence || curRes; if (chiave(b.textContent, rowRes) === k) b.classList.add('nt-pulsa'); });
     }
     if (!cal) return;
     const oro = cal.iso === giornoPaga(cal.iso);
