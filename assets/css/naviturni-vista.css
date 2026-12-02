@@ -110,6 +110,8 @@ body.nt-stile #nt-vista:empty{display:none}
 #nt-testata .terra-label{margin:0 0 4px;color:#2dd4bf;font-size:12px;font-weight:800;letter-spacing:.2em}
 #nt-testata .terra-title{display:flex;align-items:center;gap:10px;margin:0;height:38px;white-space:nowrap;overflow:hidden;font:800 26px/1.1 Manrope,system-ui,sans-serif;color:#eaf2f4;max-width:calc(100% - 60px)}
 #nt-testata .chip{--c:#94a3b8;display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font:900 16px/1 Manrope,sans-serif}
+#nt-testata .chip.chip-label{padding:5px 10px;font-size:13.5px}
+#nt-testata .terra-title:has(.chip-label){font-size:21px;gap:8px}
 #nt-testata .terra-context{margin:5px 0 8px;height:20px;line-height:20px;color:#9bc8d5;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nt-testata .nt-eq-nomi{display:flex;flex-direction:column;gap:5px;height:55px!important;min-height:55px!important;max-height:55px!important;overflow:hidden!important;box-sizing:border-box}
 #nt-testata .nt-crew-row{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;height:55px;max-height:55px;overflow:hidden;width:100%}

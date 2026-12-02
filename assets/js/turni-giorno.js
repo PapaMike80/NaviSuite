@@ -39,6 +39,38 @@
     if (/^S\.?S\.?$/.test(code)) return 'S.S.';
     return code || '';
   }
+
+  // O.d.S. n. 46/2026: date delle Crociere di Babbo Natale (5-8 e 12-13 dic 2026),
+  // nomi visualizzati nei turni ("Babbo Natale" / "Corsette") e navi assegnate da O.d.S.
+  function isBabboNataleDay(day) {
+    const d = String(day || '').slice(0, 10);
+    return (d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-12' && d <= '2026-12-13');
+  }
+  function nomeTurno(code, day, residence) {
+    const nave = naveCode(code, residence);
+    if (nave === 'S.S.' && isBabboNataleDay(day)) return 'Babbo Natale';
+    if (nave === 'C.S.D' || nave === 'C.S.P') return 'Corsette';
+    return String(code || '').trim();
+  }
+  function naveOds(code, day, residence) {
+    const d = String(day || '').slice(0, 10);
+    const nave = naveCode(code, residence);
+    if (!d || !nave) return null;
+    if (nave === 'S.S.' && isBabboNataleDay(d)) return { nave: 'Andromeda', scorta: '' };
+    if (nave === 'C.S.D') {
+      if ((d >= '2026-12-05' && d <= '2026-12-08') || (d >= '2026-12-19' && d <= '2026-12-20')) {
+        return { nave: 'Peler', scorta: 'Mantova' };
+      }
+    }
+    if (nave === 'C.S.P') {
+      if (d >= '2026-12-05' && d <= '2026-12-08') return { nave: 'S. Marco', scorta: 'Solferino' };
+      if (d >= '2026-12-19' && d <= '2026-12-20') return { nave: 'Ander', scorta: 'S. Marco' };
+    }
+    if (nave === 'T1' && d >= '2026-12-01' && d <= '2027-01-06') {
+      return { nave: 'S. Vigilio', scorta: '' };
+    }
+    return null;
+  }
   // Grado per ordinare e colorare l'equipaggio, come nel popup di NaviTurni.
   const GRADI = [
     [/capitano|comandante/i, 'Capitano', '#facc15', 1],
@@ -661,5 +693,5 @@
     return false;
   }
 
-  root.NaviTurniGiorno = { coloreTurno, testoSu, SIGLE_TERRA, TERRA_RESIDENZA, norm, terraCode, terraResidenza, naveCode, GRADI, gradoOf, comandante, equipaggi, turnoAgente, creaTurno, caricaModifiche, setModifiche, modificaManuale, modificheManuali, variazioniTurno, formattaPastiglieVariazioni, apriDocumentoVariazione };
+  root.NaviTurniGiorno = { coloreTurno, testoSu, SIGLE_TERRA, TERRA_RESIDENZA, norm, terraCode, terraResidenza, naveCode, isBabboNataleDay, nomeTurno, naveOds, GRADI, gradoOf, comandante, equipaggi, turnoAgente, creaTurno, caricaModifiche, setModifiche, modificaManuale, modificheManuali, variazioniTurno, formattaPastiglieVariazioni, apriDocumentoVariazione };
 })(typeof window !== 'undefined' ? window : globalThis);

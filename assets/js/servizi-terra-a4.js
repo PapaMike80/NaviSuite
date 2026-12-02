@@ -355,23 +355,21 @@ ${FIT}</body></html>`;
   // Assegnazioni navi predefinite dell'O.d.S. n. 46/2026 per il periodo natalizio (sostituibili da O.d.S./Movimento).
   function naviNataleOds46(day) {
     const d = String(day || '').slice(0, 10);
+    const out = {};
+    if (d >= '2026-12-01' && d <= '2027-01-06') {
+      out.T1 = { nave: 'S. Vigilio', ormeggio: '', rif: false };
+    }
     if (d >= '2026-12-05' && d <= '2026-12-08') {
-      return {
-        'C.S.D': { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' },
-        'C.S.P': { nave: 'S. Marco', ormeggio: '', rif: false, scorta: 'Solferino' },
-        'S.S.': { nave: 'Andromeda', ormeggio: '', rif: false }
-      };
+      out['C.S.D'] = { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' };
+      out['C.S.P'] = { nave: 'S. Marco', ormeggio: '', rif: false, scorta: 'Solferino' };
+      out['S.S.'] = { nave: 'Andromeda', ormeggio: '', rif: false };
+    } else if (d >= '2026-12-12' && d <= '2026-12-13') {
+      out['S.S.'] = { nave: 'Andromeda', ormeggio: '', rif: false };
+    } else if (d >= '2026-12-19' && d <= '2026-12-20') {
+      out['C.S.D'] = { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' };
+      out['C.S.P'] = { nave: 'Ander', ormeggio: '', rif: false, scorta: 'S. Marco' };
     }
-    if (d >= '2026-12-12' && d <= '2026-12-13') {
-      return { 'S.S.': { nave: 'Andromeda', ormeggio: '', rif: false } };
-    }
-    if (d >= '2026-12-19' && d <= '2026-12-20') {
-      return {
-        'C.S.D': { nave: 'Peler', ormeggio: '', rif: false, scorta: 'Mantova' },
-        'C.S.P': { nave: 'Ander', ormeggio: '', rif: false, scorta: 'S. Marco' }
-      };
-    }
-    return {};
+    return out;
   }
   function turniDelGiorno(rows, day) {
     const out = naviNataleOds46(day);
