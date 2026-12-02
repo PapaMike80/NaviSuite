@@ -17,7 +17,7 @@
   const minutes = t => { const [h, m] = String(t).replace(':', '.').split('.').map(Number); return h * 60 + m; };
   const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
   const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
-  const chip = code => `<span class="chip" data-code="${esc(code)}">${esc(code)}</span>`;
+  const chip = (code, label = code) => `<span class="chip" data-code="${esc(code)}">${esc(label)}</span>`;
   const pontLabel = value => String(value || '').replace(/^pontile\s+/i, '');
   const ora = value => String(value || '–').replace(':', '.').replace(/^0(\d)/, '$1');
   const oreMinuti = hours => { const total = Math.round((Number(hours) || 0) * 60); return `${Math.floor(total / 60)}h${String(total % 60).padStart(2, '0')}min`; };
@@ -402,8 +402,11 @@
     const realToday = day === todayIso();
     const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
 
-    $('turno-title').innerHTML = `${chip(code)} ${esc(oggi.nave || 'Nave non indicata')}`;
-    $('turno-context').textContent = [G.comandante(crew), info.trips ? `corse ${info.trips}` : ''].filter(Boolean).join(' · ');
+    const chipLabel = G.nomeTurno ? G.nomeTurno(code, day) : code;
+    const sedeExtra = code === 'C.S.D' ? 'Desenzano' : code === 'C.S.P' ? 'Peschiera' : '';
+    const scortaExtra = oggi.scorta ? `scorta ${oggi.scorta}` : '';
+    $('turno-title').innerHTML = `${chip(code, chipLabel)} ${esc(oggi.nave || 'Nave non indicata')}`;
+    $('turno-context').textContent = [sedeExtra, scortaExtra, G.comandante(crew), info.trips ? `corse ${info.trips}` : ''].filter(Boolean).join(' · ');
 
 
     const vars = G.variazioniTurno ? G.variazioniTurno(state.schedule, code, day, crew, { currentUserShift: found, currentUserName: me?.name }) : [];
@@ -509,7 +512,7 @@
     } catch (e) {
       console.warn('Collegamenti nave non calcolati', e);
     }
-    const baseContext = [G.comandante(crew), info.trips ? `corse ${info.trips}` : ''].filter(Boolean).join(' · ');
+    const baseContext = [sedeExtra, scortaExtra, G.comandante(crew), info.trips ? `corse ${info.trips}` : ''].filter(Boolean).join(' · ');
     impostaContesto(baseContext, ct);
     // Prima corse e scali, poi la mappa del lago (sezione Scali), poi la scheda Turno.
     $('turno-content').innerHTML = `<div class="terra-col">${riquadroComitive(rows, com, day, code)}${right}</div>`;
@@ -606,9 +609,16 @@
   function renderTestSelect(myShift) {
     const select = $('turno-test');
     if (!select) return;
-    const mine = myShift ? `Il mio turno (${lavoroDi(myShift) || myShift})` : "Il mio turno";
+    const labelOpt = code => {
+      if (code === 'RIP') return 'Riposo';
+      if (code === 'C.S.D' || code === 'C.S.P') return 'Corsette';
+      if (code === 'S.S.' && G.isBabboNataleDay?.(today())) return 'Babbo Natale';
+      return code;
+    };
+    const mineLabel = myShift ? (G.nomeTurno?.(myShift, today()) || lavoroDi(myShift) || myShift) : '';
+    const mine = mineLabel ? `Il mio turno (${mineLabel})` : "Il mio turno";
     select.innerHTML = `<option value="">${esc(mine)}</option>` + TURNI_PROVA.map(([group, codes]) =>
-      `<optgroup label="${esc(group)}">${codes.map(code => `<option value="${code}"${code === state.test ? ' selected' : ''}>${code === 'RIP' ? 'Riposo' : code}</option>`).join('')}</optgroup>`).join('');
+      `<optgroup label="${esc(group)}">${codes.map(code => `<option value="${code}"${code === state.test ? ' selected' : ''}>${esc(labelOpt(code))}</option>`).join('')}</optgroup>`).join('');
     select.closest('.mt-test').classList.toggle('active', !!state.test);
   }
 

@@ -37,18 +37,30 @@
   const isBabboNataleDay=iso=>{const d=String(iso||'').slice(0,10);return (d>='2026-12-05'&&d<='2026-12-08')||(d>='2026-12-12'&&d<='2026-12-13');};
   const nataleDefaults=iso=>{
     const d=String(iso||'').slice(0,10);
-    if(d>='2026-12-05'&&d<='2026-12-08')return [{corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'S. Marco'},{corsa:'S.S.',nave:'Andromeda'}];
-    if(d>='2026-12-12'&&d<='2026-12-13')return [{corsa:'S.S.',nave:'Andromeda'}];
-    if(d>='2026-12-19'&&d<='2026-12-20')return [{corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'Ander'}];
-    return [];
+    const out=[];
+    if(d>='2026-12-01'&&d<='2027-01-06')out.push({corsa:'T1',nave:'S. Vigilio'});
+    if(d>='2026-12-05'&&d<='2026-12-08')out.push({corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'S. Marco'},{corsa:'S.S.',nave:'Andromeda'});
+    else if(d>='2026-12-12'&&d<='2026-12-13')out.push({corsa:'S.S.',nave:'Andromeda'});
+    else if(d>='2026-12-19'&&d<='2026-12-20')out.push({corsa:'C.S.D',nave:'Peler'},{corsa:'C.S.P',nave:'Ander'});
+    return out;
+  };
+  const courseDisplayTitle=(course,iso)=>{
+    if(course==='S.S.'&&isBabboNataleDay(iso))return 'Babbo Natale';
+    if(course==='C.S.D'||course==='C.S.P')return 'Corsette';
+    return course;
   };
   const cleanShift=(value,residence)=>{
     const raw=String(value||'').trim().toUpperCase().replace(/[‐‑–—]/g,'-').replace(/\s+/g,'').replace(/\*$/,'');
     if(!raw||/^(RIP|RIPOSO|===|--+|CON|FP|F\.P\.|TERRA|LAV)$/.test(raw))return '';
-    const inner=/^C.+C$/.test(raw)&&!/^C\.?S\.?[DP]?\.?$/.test(raw)?raw.slice(1,-1):raw;
+    const isTravel=/^C.+C$/.test(raw)&&!/^C\.?S\.?[DP]?\.?$/.test(raw);
+    const inner=isTravel?raw.slice(1,-1):raw;
     if(/^(?:C\.?S\.?D\.?|C\.?S\.?DESENZANO)$/.test(inner))return 'C.S.D';
     if(/^(?:C\.?S\.?P\.?|C\.?S\.?PESCHIERA)$/.test(inner))return 'C.S.P';
-    if(/^C\.?S\.?$/.test(inner))return String(residence||'').trim().toUpperCase()==='PESCHIERA'?'C.S.P':'C.S.D';
+    if(/^C\.?S\.?$/.test(inner)){
+      const res=String(residence||'').trim().toUpperCase();
+      if(isTravel)return res==='DESENZANO'?'C.S.P':'C.S.D';
+      return res==='PESCHIERA'?'C.S.P':'C.S.D';
+    }
     if(/^S\.?S\.?$/.test(inner))return 'S.S.';
     const direct=raw.match(/^C?(D[1-4]|BIS|T[12]|M1|R[1-4]|CAR\d*|P[1-3]|CAP\d*|SR[12])C?$/)?.[1];
     if(!direct)return '';
@@ -143,7 +155,7 @@
     const ordered=['DESENZANO','PESCHIERA','MADERNO','RIVA'].filter(residence=>grouped[residence]?.length).map(residence=>[residence,grouped[residence]]);
     contentEl.classList.add('oggi-pairs');
     const colors={DESENZANO:'#4ea9ff',PESCHIERA:'#51cf92',MADERNO:'#f59f55',RIVA:'#be8cff'};
-    contentEl.innerHTML=dateBar+ordered.map(([residence,items],index)=>{const gridId=`oggi-grid-${index}`;return `<section class="oggi-residence is-open" data-residence="${escapeHtml(residence)}" style="--res-color:${colors[residence]}"><h2 class="oggi-residence-title"><button class="oggi-residence-toggle" type="button" aria-expanded="true" aria-controls="${gridId}"><span>${escapeHtml(residence)}</span><span class="oggi-residence-chevron" aria-hidden="true">⌄</span></button></h2><div id="${gridId}" class="oggi-grid">${items.map(card=>`<article class="oggi-card is-open" data-course="${escapeHtml(card.course)}" style="--course-color:${COURSE_COLORS[card.course]||'#62e4d0'}"><button class="oggi-card-head" type="button" aria-expanded="true" aria-label="Chiudi equipaggio ${escapeHtml(card.course)}"><span class="oggi-code">${escapeHtml(card.course)}</span><span class="oggi-card-copy"><span class="oggi-card-title"><strong>${escapeHtml(card.course)}</strong>${tripNumbers(card.course,iso)}</span><small>${shipLine(card)}</small></span><span class="oggi-card-arrow" aria-hidden="true">⌄</span></button><div class="oggi-card-body">${card.crew.length?`<ul class="oggi-crew">${card.crew.map(agent=>{const [role,color]=roleFor(agent);return `<li><i class="oggi-role-dot" style="--role-color:${color}"></i><span class="oggi-crew-name">${escapeHtml(agent.agente||agent.name)}</span><span class="oggi-role">${escapeHtml(role)}</span></li>`}).join('')}</ul>`:'<p class="oggi-no-crew">Nessun componente equipaggio assegnato.</p>'}</div></article>`).join('')}</div></section>`}).join('');
+    contentEl.innerHTML=dateBar+ordered.map(([residence,items],index)=>{const gridId=`oggi-grid-${index}`;return `<section class="oggi-residence is-open" data-residence="${escapeHtml(residence)}" style="--res-color:${colors[residence]}"><h2 class="oggi-residence-title"><button class="oggi-residence-toggle" type="button" aria-expanded="true" aria-controls="${gridId}"><span>${escapeHtml(residence)}</span><span class="oggi-residence-chevron" aria-hidden="true">⌄</span></button></h2><div id="${gridId}" class="oggi-grid">${items.map(card=>{const title=courseDisplayTitle(card.course,iso);return `<article class="oggi-card is-open" data-course="${escapeHtml(card.course)}" style="--course-color:${COURSE_COLORS[card.course]||'#62e4d0'}"><button class="oggi-card-head" type="button" aria-expanded="true" aria-label="Chiudi equipaggio ${escapeHtml(title)}"><span class="oggi-code">${escapeHtml(card.course)}</span><span class="oggi-card-copy"><span class="oggi-card-title"><strong>${escapeHtml(title)}</strong>${tripNumbers(card.course,iso)}</span><small>${shipLine(card)}</small></span><span class="oggi-card-arrow" aria-hidden="true">⌄</span></button><div class="oggi-card-body">${card.crew.length?`<ul class="oggi-crew">${card.crew.map(agent=>{const [role,color]=roleFor(agent);return `<li><i class="oggi-role-dot" style="--role-color:${color}"></i><span class="oggi-crew-name">${escapeHtml(agent.agente||agent.name)}</span><span class="oggi-role">${escapeHtml(role)}</span></li>`}).join('')}</ul>`:'<p class="oggi-no-crew">Nessun componente equipaggio assegnato.</p>'}</div></article>`;}).join('')}</div></section>`}).join('');
   }
   // Aggiornamento silenzioso: conserva sezioni/card chiuse e la posizione di scroll.
   let lastRenderedSignature='';

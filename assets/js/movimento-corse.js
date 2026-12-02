@@ -190,7 +190,8 @@
         dentro.filter(a => a.residenza === r).sort((a, b) => perDisponibilita(a, b) || String(a.agent.agente).localeCompare(String(b.agent.agente), 'it')).map(riga).join('')).join('');
     }).join('');
     // dove va chi sbarca: di solito riposo; si cambia dal valore nella bolla (assenze, a terra, altre corse)
-    const NOMI = { RIP: 'Riposo', MAL: 'Malattia', CON: 'Congedo', FERIE: 'Ferie', 'F.P.': 'F.P.', LD: 'L.D.', LAV: 'Lavori', TERRA: 'Lavori', 'C.S.D': 'C.S. Desenzano', 'C.S.P': 'C.S. Peschiera', 'S.S.': 'S.S.', 'S.S': 'S.S.' };
+    const isBabbo = (d => { const s = String(d || '').slice(0, 10); return (s >= '2026-12-05' && s <= '2026-12-08') || (s >= '2026-12-12' && s <= '2026-12-13'); })(M.stato?.day);
+    const NOMI = { RIP: 'Riposo', MAL: 'Malattia', CON: 'Congedo', FERIE: 'Ferie', 'F.P.': 'F.P.', LD: 'L.D.', LAV: 'Lavori', TERRA: 'Lavori', 'C.S.D': 'Corsette (Des)', 'C.S.P': 'Corsette (Pes)', 'S.S.': isBabbo ? 'Babbo Natale' : 'S.S.', 'S.S': isBabbo ? 'Babbo Natale' : 'S.S.' };
     const nomeDest = v => NOMI[v] || `sulla ${v}`;
     const per = ui.destAperto;
     const attuale = per === 'togli' ? ui.togliDest : ui.sbarco;

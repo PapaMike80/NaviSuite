@@ -96,6 +96,8 @@
     const res = scelta?.res || mio?.res || (typeof currentResidence !== 'undefined' ? currentResidence : '');
     const nave = G.naveCode(code, res), ore = oreTurno(nave || code, day);
     const riga = (curSchedule?.turni_navi || []).filter(r => String(r?.data || '').slice(0, 10) === day && G.naveCode(r?.corsa, res) === nave && r?.attiva !== false).pop();
+    const odsShip = G.naveOds ? G.naveOds(nave || code, day, res) : null;
+    const shipName = riga?.nave || odsShip?.nave || '';
     const durata = ore ? `${Math.floor(ore)} h${Math.round((ore % 1) * 60) ? ` ${String(Math.round((ore % 1) * 60)).padStart(2, '0')}'` : ''}` : '';
     let crew = [];
     try { const eq = G.equipaggi(curSchedule, day); crew = nave ? (eq.navi[nave] || []) : (eq.terra[G.terraCode(code)] || []).map(name => ({ name, grado: ['', '#94a3b8', 9] })); } catch { crew = []; }
@@ -104,10 +106,14 @@
     const nomi = crew.map(m => `<span style="--g:${m.grado[1]}" title="${esc(m.grado[0] === 'Applicato' ? 'Bigliettaio' : m.grado[0] || '')}">${esc(m.name)}</span>`).join('');
     const crewVars = G.variazioniTurno ? G.variazioniTurno(curSchedule, code, day, crew) : [];
     const crewVarHtml = G.formattaPastiglieVariazioni ? G.formattaPastiglieVariazioni(crewVars, 'nt') : '';
-    const chip = `<span class="chip" style="--c:${G.coloreTurno(code)}">${esc(code)}</span>`;
+    const chipLabel = G.nomeTurno ? G.nomeTurno(code, day, res) : code;
+    const isLongLabel = chipLabel !== code && chipLabel.length > 5;
+    const chip = `<span class="chip${isLongLabel ? ' chip-label' : ''}" style="--c:${G.coloreTurno(nave || code)}">${esc(chipLabel)}</span>`;
     const [inizio, fine] = orarioServizio(code, nave, res, day, riga);
     const quando = inizio && fine ? `${ora(inizio)} – ${ora(fine)}${durata ? ` (${durata})` : ''}` : durata;
-    return testa(`${chip} ${esc(riga?.nave || (nave ? 'Nave non indicata' : ''))}`, [giorno, quando].filter(Boolean).join(' · '), nomi, crewVarHtml);
+    const sedeCorsette = nave === 'C.S.D' ? 'Desenzano' : nave === 'C.S.P' ? 'Peschiera' : '';
+    const scortaText = !riga?.nave && odsShip?.scorta ? `scorta ${odsShip.scorta}` : '';
+    return testa(`${chip} ${esc(shipName || (nave ? 'Nave non indicata' : ''))}`, [giorno, sedeCorsette, scortaText, quando].filter(Boolean).join(' · '), nomi, crewVarHtml);
   }
 
 

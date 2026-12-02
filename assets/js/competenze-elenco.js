@@ -6,7 +6,7 @@
   if (typeof SHIFTS === 'undefined' || typeof renderShiftSettings !== 'function') return;
   const SC = window.NaviShiftCompetence;
   const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const NOMI = { RIPOSO: 'Riposo', MALATTIA: 'Malattia', CON: 'Congedo', LD: 'L.D.', LAV: 'Lavori', 'F.P.': 'F.P.', RF: 'RF', 'C.S.D': 'C.S. Desenzano', 'C.S.P': 'C.S. Peschiera' };
+  const NOMI = { RIPOSO: 'Riposo', MALATTIA: 'Malattia', CON: 'Congedo', LD: 'L.D.', LAV: 'Lavori', 'F.P.': 'F.P.', RF: 'RF', 'C.S.D': 'Corsette (Desenzano)', 'C.S.P': 'Corsette (Peschiera)' };
   const gruppo = code => {
     const c = String(code).toUpperCase();
     if (/^(RIP|RIPOSO|MALATTIA|MAL|CON|CONG|FERIE|F\.P\.|RF)$/.test(c)) return 2;
