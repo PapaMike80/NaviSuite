@@ -333,7 +333,7 @@
         left: 0;
         right: 0;
         bottom: 0;
-        height: calc(74px + env(safe-area-inset-bottom, 0px));
+        height: calc(66px + env(safe-area-inset-bottom, 0px));
         z-index: 9988;
         pointer-events: none;
         overflow: hidden;
@@ -346,35 +346,36 @@
         width: 100%;
         height: 100%;
         display: block;
-        filter: drop-shadow(0 -4px 12px rgba(186, 230, 253, 0.22));
+        filter: drop-shadow(0 -3px 10px rgba(186, 230, 253, 0.14));
       }
       #navisuite-snow-ground .snow-hill-back {
-        fill: rgba(186, 230, 253, 0.36);
+        fill: rgba(186, 230, 253, 0.16);
       }
       #navisuite-snow-ground .snow-hill-mid {
-        fill: rgba(226, 243, 255, 0.74);
+        fill: rgba(226, 243, 255, 0.34);
       }
       #navisuite-snow-ground .snow-hill-front {
-        fill: rgba(248, 252, 255, 0.96);
+        fill: rgba(248, 252, 255, 0.52);
       }
       #navisuite-snow-ground .snow-crest {
         fill: none;
-        stroke: rgba(186, 230, 253, 0.88);
-        stroke-width: 1.6;
+        stroke: rgba(214, 240, 255, 0.62);
+        stroke-width: 1.5;
       }
       #navisuite-snow-ground .snow-glint {
         fill: #ffffff;
-        opacity: 0.92;
+        opacity: 0.72;
       }
 
       /* Abeti innevati a proporzioni fisse (mai schiacciati su mobile) */
       #navisuite-snow-ground .snow-pines {
         position: absolute;
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        width: 68px;
-        height: 54px;
+        bottom: calc(13px + env(safe-area-inset-bottom, 0px));
+        width: 64px;
+        height: 50px;
         display: block;
         pointer-events: none;
+        opacity: 0.78;
       }
       #navisuite-snow-ground .snow-pines-left {
         left: 8px;
@@ -467,34 +468,34 @@
       }
 
       html.navisuite-light #navisuite-snow-ground .snow-ground-hills {
-        filter: drop-shadow(0 -3px 10px rgba(56, 130, 195, 0.16));
+        filter: drop-shadow(0 -2px 8px rgba(56, 130, 195, 0.12));
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-back {
-        fill: rgba(147, 197, 253, 0.36);
+        fill: rgba(147, 197, 253, 0.2);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-mid {
-        fill: rgba(214, 235, 250, 0.8);
+        fill: rgba(214, 235, 250, 0.42);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-front {
-        fill: rgba(255, 255, 255, 0.97);
+        fill: rgba(255, 255, 255, 0.58);
       }
       html.navisuite-light #navisuite-snow-ground .snow-crest {
-        stroke: rgba(125, 185, 228, 0.76);
+        stroke: rgba(125, 185, 228, 0.55);
       }
 
       @media (max-width: 640px) {
         #navisuite-snow-ground {
-          height: calc(58px + env(safe-area-inset-bottom, 0px));
+          height: calc(50px + env(safe-area-inset-bottom, 0px));
         }
         #navisuite-snow-ground .snow-pines {
-          bottom: calc(11px + env(safe-area-inset-bottom, 0px));
-          width: 54px;
-          height: 44px;
+          bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+          width: 50px;
+          height: 40px;
         }
         #navisuite-skier {
-          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-          width: 38px;
-          height: 33px;
+          bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+          width: 36px;
+          height: 31px;
         }
       }
 
