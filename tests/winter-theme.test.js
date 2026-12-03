@@ -86,7 +86,7 @@ function createMockElement(tag, idRegistry) {
   return el;
 }
 
-function loadWinterTheme({ todayIso = '2026-12-03', reducedMotion = false, search = '' } = {}) {
+function loadWinterTheme({ realIso = '2026-12-03', todayIso = null, reducedMotion = false, search = '' } = {}) {
   const storage = new Map();
   const idRegistry = new Map();
   const listeners = new Map();
@@ -110,10 +110,19 @@ function loadWinterTheme({ todayIso = '2026-12-03', reducedMotion = false, searc
     removeEventListener: () => {}
   };
 
+  let currentRealIso = realIso;
   let simDate = todayIso;
+  const RealDate = Date;
+  class MockDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(currentRealIso + 'T12:00:00');
+      else super(...args);
+    }
+  }
+
   const sandbox = {
     console,
-    Date,
+    Date: MockDate,
     Math,
     URLSearchParams,
     setTimeout: () => 0,
@@ -139,7 +148,8 @@ function loadWinterTheme({ todayIso = '2026-12-03', reducedMotion = false, searc
     },
     removeEventListener: () => {},
     NaviDate: {
-      todayIso: () => simDate
+      getSimulatedDate: () => simDate,
+      todayIso: () => simDate || currentRealIso
     },
     document: documentMock
   };
@@ -153,6 +163,10 @@ function loadWinterTheme({ todayIso = '2026-12-03', reducedMotion = false, searc
     api: sandbox.NaviWinterTheme,
     document: documentMock,
     storage,
+    setRealDate(nextIso) {
+      currentRealIso = nextIso;
+      sandbox.NaviWinterTheme.refresh();
+    },
     setSimDate(nextIso) {
       simDate = nextIso;
       (listeners.get('navisuite:simulated-date-changed') || []).forEach(fn => fn());
@@ -180,15 +194,16 @@ test('holiday date window is active from Dec 1 through Jan 6 inclusive and off o
 });
 
 test('activates winter classes, frost rim and snow canvas in season and cleans up on Jan 7', () => {
-  const env = loadWinterTheme({ todayIso: '2026-12-03' });
+  const env = loadWinterTheme({ realIso: '2026-12-03', todayIso: '2026-08-15' });
+  // Anche con Data simulata estiva (15 agosto) su PC admin, a dicembre il tema resta attivo!
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter'), true);
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter-snow'), true);
   assert.ok(env.document.getElementById('navisuite-winter-frost'), 'cornice brina presente');
   assert.ok(env.document.getElementById('navisuite-snow-ground'), 'manto di neve in fondo presente');
   assert.ok(env.document.getElementById('navisuite-snow-canvas'), 'canvas neve presente');
 
-  // Simulazione passaggio al 7 gennaio (fine vacanze)
-  env.setSimDate('2027-01-07');
+  // Passaggio al 7 gennaio reale (fine vacanze)
+  env.setRealDate('2027-01-07');
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter'), false);
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter-snow'), false);
   assert.strictEqual(env.document.getElementById('navisuite-winter-frost'), null, 'cornice brina rimossa');

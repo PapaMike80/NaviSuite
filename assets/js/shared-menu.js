@@ -2,7 +2,7 @@
   // memoria delle sezioni aperte/chiuse, per tutte le pagine col menu
   if(!document.querySelector('script[src*="section-memory.js"]')){const m=document.createElement('script');m.src='assets/js/section-memory.js?v=2';m.defer=true;document.head.appendChild(m);}
   if(!document.querySelector('script[src*="doc-viewer.js"]')){const d=document.createElement('script');d.src='assets/js/doc-viewer.js?v=3';d.defer=true;document.head.appendChild(d);}
-  if(!document.querySelector('script[src*="winter-theme.js"]')){const w=document.createElement('script');w.src='assets/js/winter-theme.js?v=5';w.defer=true;document.head.appendChild(w);}
+  if(!document.querySelector('script[src*="winter-theme.js"]')){const w=document.createElement('script');w.src='assets/js/winter-theme.js?v=6';w.defer=true;document.head.appendChild(w);}
   const APP_VERSION='v1.48';
   const NAVISUITE_KOFI_URL='https://ko-fi.com/papamike80';
   function installSupportFooter(){
@@ -306,19 +306,19 @@
       button.addEventListener('click',open);
     }
   }
+  if('serviceWorker' in navigator){
+    if(!window.__naviSwRegistrationPromise){
+      window.__naviSwRegistrationPromise=navigator.serviceWorker.register('sw.js?menu=178').then(registration=>{
+        if(registration&&typeof registration.update==='function')registration.update().catch(()=>{});
+        return registration;
+      }).catch(()=>null);
+    }
+  }
   const sidebar=document.querySelector('.app-sidebar');
   if(!sidebar){
     // Pagine senza sidebar (Quiz, Concorsi, Cambia PIN, Dispense, ecc.) ricevono comunque il menu universale
     setTimeout(()=>installUnifiedMenu(sessionAgent),0);
     return;
-  }
-  if('serviceWorker' in navigator){
-    if(!window.__naviSwRegistrationPromise){
-      window.__naviSwRegistrationPromise=navigator.serviceWorker.register('sw.js?menu=177').then(registration=>{
-        if(registration&&typeof registration.update==='function')registration.update().catch(()=>{});
-        return registration;
-      }).catch(()=>null);
-    }
   }
   const page=document.body.classList.contains('oggi-page')?'oggi':document.body.classList.contains('impostazioni-page')?'settings':document.body.classList.contains('trova-turno-page')?'trova':document.body.classList.contains('diaria-page')?'diaria':document.body.classList.contains('agenti-page')?'agenti':document.body.classList.contains('aggiornamenti-page')?'aggiornamenti':document.body.classList.contains('movimento-page')?'movimento':document.body.classList.contains('collegamenti-page')?'collegamenti':document.body.classList.contains('mio-turno-page')?'mioturno':document.body.classList.contains('orario-page')?'orario':document.body.classList.contains('servizi-terra-page')?'terra':sidebar.id==='archive-sidebar'?'archive':'turni';
   const tabNames={oggi:'NaviOggiTab',turni:'NaviTurniTab',trova:'NaviTrovaTurnoTab',diaria:'NaviDiariaTab',archive:'NaviDocumentiTab',settings:'NaviImpostazioniTab'};
