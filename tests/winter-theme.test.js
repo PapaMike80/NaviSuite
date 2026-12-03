@@ -242,9 +242,14 @@ test('includes festive Christmas garland bulbs, holly and Santa hat badge', () =
   assert.match(style.textContent, /login-brand span::before/, 'cappellino di Babbo Natale sul badge N');
   assert.match(style.textContent, /BUONE FESTE/, 'augurio natalizio nella Home');
   assert.match(style.textContent, /#navisuite-snow-ground/, 'stili manto di neve in fondo');
-  assert.match(style.textContent, /\.access-card::before/, 'accumuli di neve sulle card');
+  assert.match(style.textContent, /#navisuite-skier/, 'stili sciatore animato');
+  assert.match(style.textContent, /\.page-header::after/, 'accumulo soffice sul bordo inferiore delle intestazioni');
+  assert.match(style.textContent, /\.mt-oggi::before/, 'cumulo di neve sulla pastiglia OGGI');
+  assert.match(style.textContent, /\.ns-tile:nth-child\(4\) > span::before/, 'cumulo di neve sulle icone del menu');
+  assert.doesNotMatch(style.textContent, /\.ns-menu-dialog::before/, 'nessuna striscia piatta in cima al dialog menu');
   const ground = env.document.getElementById('navisuite-snow-ground');
   assert.ok(ground, 'manto di neve in fondo presente');
   assert.match(ground.innerHTML, /class="snow-hill-front"/, 'collinette innevate presenti');
-  assert.match(ground.innerHTML, /class="snow-pine"/, 'abeti innevati presenti');
+  assert.match(ground.innerHTML, /class="snow-pines /, 'abeti innevati a proporzioni fisse presenti');
+  assert.match(ground.innerHTML, /id="navisuite-skier"/, 'sciatore natalizio presente nel manto innevato');
 });
