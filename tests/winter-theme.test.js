@@ -232,11 +232,12 @@ test('user modes (auto, frost, off) and prefers-reduced-motion work cleanly', ()
   assert.strictEqual(env.api.isActive(), true);
   assert.strictEqual(env.api.isSnowActive(), true);
 
-  // Con prefers-reduced-motion: veste attiva ma senza neve animata
-  const reduced = loadWinterTheme({ todayIso: '2026-12-20', reducedMotion: true });
+  // Anche su PC Windows con prefers-reduced-motion attivo, la neve resta attiva in modalità auto
+  // (l'utente può comunque fermarla con "Solo tema" o disattivarla con "Aspetto normale")
+  const reduced = loadWinterTheme({ realIso: '2026-12-20', reducedMotion: true });
   assert.strictEqual(reduced.api.isActive(), true);
-  assert.strictEqual(reduced.api.isSnowActive(), false);
-  assert.strictEqual(reduced.document.getElementById('navisuite-snow-canvas'), null);
+  assert.strictEqual(reduced.api.isSnowActive(), true);
+  assert.ok(reduced.document.getElementById('navisuite-snow-canvas'));
 });
 
 test('shared-menu.js loads winter-theme.js and sw.js precaches it', () => {
