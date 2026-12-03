@@ -79,6 +79,7 @@ function createMockElement(tag, idRegistry) {
       lineTo() {},
       stroke() {},
       arc() {},
+      closePath() {},
       fill() {}
     })
   };
@@ -226,4 +227,16 @@ test('shared-menu.js loads winter-theme.js and sw.js precaches it', () => {
   assert.match(menu, /assets\/js\/winter-theme\.js/);
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(sw, /\.\/assets\/js\/winter-theme\.js/);
+});
+
+test('includes festive Christmas garland bulbs, holly and Santa hat badge', () => {
+  const env = loadWinterTheme({ todayIso: '2026-12-24' });
+  const garland = env.document.getElementById('navisuite-winter-frost');
+  assert.ok(garland, 'ghirlanda natalizia presente');
+  assert.match(garland.innerHTML, /class="xmas-bulb/, 'lucine natalizie presenti');
+  assert.match(garland.innerHTML, /class="xmas-holly-berry"/, 'agrifoglio presente');
+  const style = env.document.getElementById('navisuite-winter-style');
+  assert.ok(style, 'stile natalizio iniettato');
+  assert.match(style.textContent, /login-brand span::before/, 'cappellino di Babbo Natale sul badge N');
+  assert.match(style.textContent, /BUONE FESTE/, 'augurio natalizio nella Home');
 });

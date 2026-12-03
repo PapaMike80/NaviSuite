@@ -1,13 +1,18 @@
 /*
- * Veste invernale NaviSuite (stagione festiva: 1 dicembre - 6 gennaio incluso).
+ * Veste Natalizia & Invernale NaviSuite (stagione festiva: 1 dicembre - 6 gennaio incluso).
  *
  * - Si attiva automaticamente dal 1° dicembre fino all'Epifania (6 gennaio incluso)
  *   e si disattiva da sola dal 7 gennaio in poi.
- * - Rispetta la data simulata di NaviDate (per eventuali prove admin da Impostazioni)
+ * - Include:
+ *     • Ghirlanda luminosa natalizia con lucine colorate soffuse in alto
+ *     • Nevicata stratificata su canvas con fiocchi cristallini e pulviscolo dorato
+ *     • Cappellino di Babbo Natale sull'icona "N" di NaviSuite
+ *     • Atmosfera notturna invernale con accenti oro caldo e riflessi di brina
+ * - Rispetta la data simulata di NaviDate (per prove admin da Impostazioni)
  *   e la preferenza di sistema prefers-reduced-motion.
  * - Consente a ogni utente di scegliere tra:
- *     'auto'  -> veste invernale + neve leggera (predefinito nel periodo festivo)
- *     'frost' -> solo veste invernale senza neve animata
+ *     'auto'  -> veste natalizia completa con neve e lucine animate
+ *     'frost' -> solo veste natalizia (luci fisse, senza neve animata)
  *     'off'   -> aspetto normale
  * - Non interferisce con click/tap (pointer-events: none), con i colori operativi
  *   di turni/gradi o con la stampa (@media print).
@@ -23,6 +28,15 @@
   const MENU_TOGGLE_ID = 'ns-winter-toggle';
 
   const VALID_MODES = ['auto', 'frost', 'off'];
+
+  // Cappellino di Babbo Natale vettoriale (inline SVG data URI) per il badge "N"
+  const SANTA_HAT_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E" +
+    "%3Cpath d='M5 22 C8 8 20 3 31 11 C25 11 21 15 21 22 Z' fill='%23dc2626' stroke='%23991b1b' stroke-width='1.1' stroke-linejoin='round'/%3E" +
+    "%3Cpath d='M9 19 C11 11 19 7 27 11 C22 10 17 14 16 19 Z' fill='%23ef4444' opacity='.75'/%3E" +
+    "%3Crect x='3' y='19.5' width='20' height='5.2' rx='2.6' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='.8'/%3E" +
+    "%3Ccircle cx='31.5' cy='11.8' r='3.2' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='.8'/%3E" +
+    "%3C/svg%3E\")";
 
   let rafId = null;
   let resizeHandler = null;
@@ -158,70 +172,123 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      /* ===== NaviSuite Veste Invernale (1 dic - 6 gen) ===== */
+      /* ===== NaviSuite Veste Natalizia & Invernale (1 dic - 6 gen) ===== */
       html.navisuite-winter {
         --winter-ice: #bae6fd;
-        --winter-frost: rgba(186, 230, 253, 0.24);
-        --winter-frost-strong: rgba(214, 240, 255, 0.38);
-        --winter-aurora: rgba(125, 211, 252, 0.16);
         --winter-gold: #fde68a;
+        --winter-gold-deep: #f59e0b;
+        --winter-red: #f87171;
+        --winter-pine: #34d399;
       }
 
-      /* Sfondo cielo invernale del Lago di Garda (tema scuro predefinito) */
+      /* Sfondo notte di Natale sul Lago di Garda (tema scuro predefinito) */
       html.navisuite-winter:not(.navisuite-light) body,
       html.navisuite-winter:not(.navisuite-light) body.turni-page::before {
-        background-color: #051120 !important;
+        background-color: #05101e !important;
         background-image:
-          radial-gradient(1050px 540px at 14% -8%, rgba(125, 211, 252, 0.17), transparent 60%),
-          radial-gradient(880px 480px at 92% -6%, rgba(165, 180, 252, 0.13), transparent 56%),
-          radial-gradient(720px 400px at 50% 108%, rgba(45, 212, 191, 0.08), transparent 62%),
-          linear-gradient(162deg, #051120 0%, #0a1f34 48%, #0d2a40 100%) !important;
+          radial-gradient(920px 440px at 14% -6%, rgba(251, 191, 36, 0.12), transparent 58%),
+          radial-gradient(960px 500px at 88% -8%, rgba(220, 38, 38, 0.11), transparent 56%),
+          radial-gradient(840px 460px at 50% 6%, rgba(125, 211, 252, 0.12), transparent 60%),
+          radial-gradient(760px 420px at 50% 108%, rgba(16, 185, 129, 0.11), transparent 62%),
+          linear-gradient(164deg, #050f1d 0%, #091c2e 48%, #0c2638 100%) !important;
         background-attachment: fixed;
       }
 
-      /* Sfondo neve e brina (tema chiaro) */
+      /* Sfondo festivo neve e oro (tema chiaro) */
       html.navisuite-winter.navisuite-light body,
       html.navisuite-winter.navisuite-light body.turni-page::before {
-        background-color: #edf5fc !important;
+        background-color: #f3f7fc !important;
         background-image:
-          radial-gradient(960px 460px at 14% -10%, rgba(147, 197, 253, 0.22), transparent 62%),
-          radial-gradient(820px 420px at 94% 0%, rgba(186, 230, 253, 0.28), transparent 58%),
-          linear-gradient(155deg, #edf5fc 0%, #e4f0f8 52%, #e9f4f9 100%) !important;
+          radial-gradient(820px 380px at 12% -10%, rgba(251, 191, 36, 0.14), transparent 58%),
+          radial-gradient(860px 420px at 90% -6%, rgba(248, 113, 113, 0.1), transparent 56%),
+          radial-gradient(760px 420px at 50% 0%, rgba(186, 230, 253, 0.28), transparent 60%),
+          linear-gradient(158deg, #f3f7fc 0%, #e9f2f9 54%, #eef5f8 100%) !important;
       }
 
-      /* Cornice brina superiore discreta */
+      /* Ghirlanda superiore con filo di pino e lucine natalizie soffuse */
       #navisuite-winter-frost {
         position: fixed;
         top: env(safe-area-inset-top, 0px);
         left: 0;
         right: 0;
-        height: 20px;
+        height: 36px;
         z-index: 9989;
         pointer-events: none;
         overflow: hidden;
-        opacity: 0.92;
       }
       #navisuite-winter-frost svg {
         display: block;
         width: 100%;
         height: 100%;
       }
-      #navisuite-winter-frost .winter-frost-fill {
-        fill: rgba(219, 242, 255, 0.17);
+      #navisuite-winter-frost .xmas-snow-cap {
+        fill: rgba(224, 242, 254, 0.13);
       }
-      #navisuite-winter-frost .winter-frost-line {
+      #navisuite-winter-frost .xmas-wire {
         fill: none;
-        stroke: rgba(219, 242, 255, 0.36);
-        stroke-width: 1.2;
+        stroke: rgba(34, 92, 68, 0.82);
+        stroke-width: 2.2;
+        stroke-linecap: round;
       }
-      html.navisuite-light #navisuite-winter-frost .winter-frost-fill {
-        fill: rgba(147, 197, 253, 0.24);
+      #navisuite-winter-frost .xmas-wire-highlight {
+        fill: none;
+        stroke: rgba(167, 243, 208, 0.28);
+        stroke-width: 0.9;
+        stroke-dasharray: 4 7;
       }
-      html.navisuite-light #navisuite-winter-frost .winter-frost-line {
-        stroke: rgba(56, 130, 200, 0.34);
+      #navisuite-winter-frost .xmas-socket {
+        fill: #14532d;
+      }
+      #navisuite-winter-frost .xmas-holly-leaf {
+        fill: #15803d;
+        opacity: 0.85;
+      }
+      #navisuite-winter-frost .xmas-holly-berry {
+        fill: #ef4444;
+      }
+      #navisuite-winter-frost .xmas-bulb {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      #navisuite-winter-frost .xmas-halo {
+        opacity: 0.34;
       }
 
-      /* Tela neve animata */
+      @keyframes ns-xmas-twinkle-a {
+        0%, 100% { opacity: 0.96; }
+        50% { opacity: 0.48; }
+      }
+      @keyframes ns-xmas-twinkle-b {
+        0%, 100% { opacity: 0.52; }
+        50% { opacity: 0.98; }
+      }
+      @keyframes ns-xmas-twinkle-c {
+        0%, 100% { opacity: 0.85; }
+        35% { opacity: 0.42; }
+        70% { opacity: 1; }
+      }
+
+      html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-1 {
+        animation: ns-xmas-twinkle-a 2.9s ease-in-out infinite;
+      }
+      html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-2 {
+        animation: ns-xmas-twinkle-b 3.4s ease-in-out infinite;
+      }
+      html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-3 {
+        animation: ns-xmas-twinkle-c 4.1s ease-in-out infinite;
+      }
+
+      html.navisuite-light #navisuite-winter-frost .xmas-snow-cap {
+        fill: rgba(147, 197, 253, 0.18);
+      }
+      html.navisuite-light #navisuite-winter-frost .xmas-wire {
+        stroke: rgba(22, 101, 52, 0.72);
+      }
+      html.navisuite-light #navisuite-winter-frost .xmas-halo {
+        opacity: 0.24;
+      }
+
+      /* Tela neve + pulviscolo dorato */
       #navisuite-snow-canvas {
         position: fixed;
         inset: 0;
@@ -232,17 +299,17 @@
         display: block;
       }
 
-      /* Riflesso brina delicato su card principali e intestazioni (senza alterare leggibilità o colori turni) */
+      /* Riflesso oro e brina sulle card principali e intestazioni (senza toccare colori operativi) */
       html.navisuite-winter:not(.navisuite-light) .access-card,
       html.navisuite-winter:not(.navisuite-light) .choice-card,
       html.navisuite-winter:not(.navisuite-light) .oggi-header,
       html.navisuite-winter:not(.navisuite-light) .page-header,
       html.navisuite-winter:not(.navisuite-light) .archive-header,
       html.navisuite-winter:not(.navisuite-light) .ns-menu-dialog {
-        border-color: rgba(165, 220, 248, 0.28) !important;
+        border-color: rgba(253, 224, 130, 0.28) !important;
         box-shadow:
-          0 20px 46px rgba(2, 10, 22, 0.48),
-          inset 0 1px 0 rgba(224, 242, 254, 0.22) !important;
+          0 22px 48px rgba(2, 10, 22, 0.52),
+          inset 0 1px 0 rgba(254, 243, 199, 0.28) !important;
       }
 
       html.navisuite-winter.navisuite-light .access-card,
@@ -251,45 +318,91 @@
       html.navisuite-winter.navisuite-light .page-header,
       html.navisuite-winter.navisuite-light .archive-header,
       html.navisuite-winter.navisuite-light .ns-menu-dialog {
-        border-color: rgba(125, 185, 225, 0.52) !important;
+        border-color: rgba(217, 119, 6, 0.34) !important;
         box-shadow:
           0 14px 32px rgba(25, 65, 105, 0.1),
-          inset 0 2px 0 rgba(255, 255, 255, 0.92) !important;
+          inset 0 2px 0 rgba(255, 255, 255, 0.94) !important;
       }
 
-      /* Accento brina sul pulsante menu e sui badge brand */
-      html.navisuite-winter:not(.navisuite-light) #navisuite-header-menu {
-        border-color: #7dd3fc !important;
-        background: linear-gradient(150deg, #10324a, #0b2336) !important;
-        color: #e0f2fe !important;
-        box-shadow: 0 0 14px rgba(125, 211, 252, 0.22);
+      /* Cappellino di Babbo Natale sull'icona "N" di NaviSuite */
+      html.navisuite-winter .login-brand span,
+      html.navisuite-winter .portal-brand span,
+      html.navisuite-winter .shared-brand-mark {
+        position: relative !important;
+        overflow: visible !important;
       }
+      html.navisuite-winter .login-brand span::before,
+      html.navisuite-winter .portal-brand span::before,
+      html.navisuite-winter .shared-brand-mark::before {
+        content: "";
+        position: absolute;
+        top: -13px;
+        left: -6px;
+        width: 26px;
+        height: 22px;
+        background-image: ${SANTA_HAT_SVG_URI};
+        background-size: contain;
+        background-repeat: no-repeat;
+        transform: rotate(-14deg);
+        pointer-events: none;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+        z-index: 2;
+      }
+
+      /* Accenti festivi su brand, saluto Home, pulsante menu e footer */
       html.navisuite-winter .login-brand::after,
       html.navisuite-winter .portal-brand::after {
-        content: "❄";
+        content: "🎄";
         margin-left: 4px;
-        font-size: 0.92em;
-        color: #bae6fd;
-        text-shadow: 0 0 10px rgba(186, 230, 253, 0.55);
-      }
-      html.navisuite-winter.navisuite-light .login-brand::after,
-      html.navisuite-winter.navisuite-light .portal-brand::after {
-        color: #0284c7;
-        text-shadow: none;
+        font-size: 0.98em;
+        filter: drop-shadow(0 0 8px rgba(253, 224, 130, 0.45));
       }
       html.navisuite-winter #appChoice .eyebrow::after {
-        content: "  ·  ❄ BUONE FESTE";
-        color: #bae6fd;
-        letter-spacing: 0.14em;
+        content: "  ·  🎄 BUONE FESTE ✨";
+        color: #fde68a;
+        letter-spacing: 0.13em;
+        text-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
       }
       html.navisuite-winter.navisuite-light #appChoice .eyebrow::after {
-        color: #0369a1;
+        color: #b45309;
+        text-shadow: none;
       }
 
-      /* Menu unificato: intestazione leggermente ghiacciata e pulsante rapido neve */
-      html.navisuite-winter:not(.navisuite-light) .ns-menu-dialog {
-        background: linear-gradient(165deg, #0f2c42, #091d2e) !important;
+      html.navisuite-winter:not(.navisuite-light) #navisuite-header-menu {
+        border-color: rgba(253, 224, 130, 0.68) !important;
+        background: linear-gradient(150deg, #133544, #0c2233) !important;
+        color: #fef3c7 !important;
+        box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
       }
+
+      html.navisuite-winter:not(.navisuite-light) .ns-menu-dialog {
+        background:
+          radial-gradient(460px 180px at 14% 0%, rgba(251, 191, 36, 0.1), transparent 70%),
+          radial-gradient(420px 180px at 88% 0%, rgba(220, 38, 38, 0.09), transparent 70%),
+          linear-gradient(165deg, #0e283b, #081a29) !important;
+      }
+      html.navisuite-winter .ns-saluto::after {
+        content: "🎄";
+        font-size: 0.8em;
+        margin-left: 2px;
+        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.32));
+      }
+
+      html.navisuite-winter:not(.navisuite-light) #navisuite-support-footer {
+        border-top-color: rgba(253, 224, 130, 0.28);
+        border-bottom-color: rgba(253, 224, 130, 0.16);
+      }
+      html.navisuite-winter:not(.navisuite-light) #navisuite-support-footer a {
+        border-color: rgba(253, 224, 130, 0.52);
+        background: rgba(251, 191, 36, 0.12);
+        color: #fef3c7;
+      }
+      html.navisuite-winter:not(.navisuite-light) #navisuite-support-footer a:hover {
+        background: rgba(251, 191, 36, 0.22);
+        border-color: #fde68a;
+      }
+
+      /* Pulsante rapido natalizio nel menu unificato */
       .ns-menu-head-actions {
         display: inline-flex;
         align-items: center;
@@ -303,17 +416,17 @@
         gap: 5px;
         height: 44px;
         padding: 0 12px;
-        border: 1px solid rgba(125, 211, 252, 0.42);
+        border: 1px solid rgba(253, 224, 130, 0.48);
         border-radius: 14px;
-        background: rgba(125, 211, 252, 0.12);
-        color: #e0f2fe;
+        background: rgba(251, 191, 36, 0.13);
+        color: #fef3c7;
         font: 800 13px/1 Manrope, system-ui, sans-serif;
         cursor: pointer;
         transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
       }
       .ns-winter-toggle:hover {
-        background: rgba(125, 211, 252, 0.22);
-        border-color: #bae6fd;
+        background: rgba(251, 191, 36, 0.24);
+        border-color: #fde68a;
       }
       .ns-winter-toggle[data-mode="off"] {
         border-color: rgba(148, 163, 184, 0.34);
@@ -321,11 +434,16 @@
         color: #94a3b8;
       }
       .ns-winter-toggle[data-mode="frost"] {
-        border-color: rgba(186, 230, 253, 0.34);
-        background: rgba(186, 230, 253, 0.08);
-        color: #bae6fd;
+        border-color: rgba(186, 230, 253, 0.42);
+        background: rgba(125, 211, 252, 0.1);
+        color: #e0f2fe;
       }
       html.navisuite-light .ns-winter-toggle {
+        border-color: #f59e0b;
+        background: #fef3c7;
+        color: #92400e;
+      }
+      html.navisuite-light .ns-winter-toggle[data-mode="frost"] {
         border-color: #93c5fd;
         background: #e0f2fe;
         color: #0369a1;
@@ -336,7 +454,7 @@
         color: #64748b;
       }
 
-      /* Card impostazioni Veste Invernale */
+      /* Card impostazioni Veste Natalizia */
       #${SETTINGS_CARD_ID} .winter-options {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -349,7 +467,7 @@
         align-items: flex-start;
         gap: 6px;
         padding: 13px 12px;
-        border: 1px solid rgba(125, 211, 252, 0.24);
+        border: 1px solid rgba(253, 224, 130, 0.24);
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.03);
         color: inherit;
@@ -358,13 +476,13 @@
         transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
       }
       #${SETTINGS_CARD_ID} .winter-opt:hover {
-        border-color: rgba(125, 211, 252, 0.5);
-        background: rgba(125, 211, 252, 0.08);
+        border-color: rgba(253, 224, 130, 0.52);
+        background: rgba(251, 191, 36, 0.08);
       }
       #${SETTINGS_CARD_ID} .winter-opt[aria-pressed="true"] {
-        border-color: #7dd3fc;
-        background: rgba(125, 211, 252, 0.16);
-        box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.35);
+        border-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.16);
+        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.34);
       }
       #${SETTINGS_CARD_ID} .winter-opt-icon {
         font-size: 20px;
@@ -381,13 +499,13 @@
       }
       html.navisuite-light #${SETTINGS_CARD_ID} .winter-opt {
         background: #f8fbfd;
-        border-color: #bfd7e6;
+        border-color: #d6cbb8;
         color: #17323a;
       }
       html.navisuite-light #${SETTINGS_CARD_ID} .winter-opt[aria-pressed="true"] {
-        background: #e0f2fe;
-        border-color: #0284c7;
-        box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.25);
+        background: #fef3c7;
+        border-color: #d97706;
+        box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25);
       }
       @media (max-width: 640px) {
         #${SETTINGS_CARD_ID} .winter-options {
@@ -399,7 +517,10 @@
       @media print {
         #navisuite-snow-canvas,
         #navisuite-winter-frost,
-        #${MENU_TOGGLE_ID} {
+        #${MENU_TOGGLE_ID},
+        .login-brand span::before,
+        .portal-brand span::before,
+        .shared-brand-mark::before {
           display: none !important;
         }
       }
@@ -407,9 +528,66 @@
         #navisuite-snow-canvas {
           display: none !important;
         }
+        #navisuite-winter-frost .xmas-bulb,
+        #navisuite-winter-frost .xmas-halo {
+          animation: none !important;
+        }
       }
     `;
     document.head.appendChild(style);
+  }
+
+  function buildGarlandSvg() {
+    // 4 archi di filo natalizio su viewBox 1440x40 con lucine calde e rametti di agrifoglio
+    const bulbSpecs = [
+      { x: 60,  y: 12, color: '#fbbf24', tw: 1 },
+      { x: 145, y: 19, color: '#f87171', tw: 2 },
+      { x: 230, y: 17, color: '#34d399', tw: 3 },
+      { x: 315, y: 10, color: '#7dd3fc', tw: 1 },
+      { x: 420, y: 12, color: '#f87171', tw: 2 },
+      { x: 510, y: 19, color: '#fbbf24', tw: 3 },
+      { x: 600, y: 17, color: '#fb923c', tw: 1 },
+      { x: 685, y: 10, color: '#34d399', tw: 2 },
+      { x: 780, y: 12, color: '#7dd3fc', tw: 3 },
+      { x: 870, y: 19, color: '#fbbf24', tw: 1 },
+      { x: 960, y: 17, color: '#f87171', tw: 2 },
+      { x: 1045, y: 10, color: '#34d399', tw: 3 },
+      { x: 1140, y: 12, color: '#fb923c', tw: 1 },
+      { x: 1230, y: 19, color: '#fbbf24', tw: 2 },
+      { x: 1320, y: 17, color: '#f87171', tw: 3 },
+      { x: 1395, y: 11, color: '#7dd3fc', tw: 1 }
+    ];
+
+    const hollyAnchors = [360, 720, 1080];
+
+    const bulbsMarkup = bulbSpecs.map((b) =>
+      '<g class="xmas-bulb xmas-twinkle-' + b.tw + '">' +
+      '<circle class="xmas-halo" cx="' + b.x + '" cy="' + (b.y + 8) + '" r="10.5" fill="' + b.color + '"/>' +
+      '<rect class="xmas-socket" x="' + (b.x - 2) + '" y="' + b.y + '" width="4" height="4" rx="1"/>' +
+      '<ellipse cx="' + b.x + '" cy="' + (b.y + 8) + '" rx="3.3" ry="5" fill="' + b.color + '"/>' +
+      '<ellipse cx="' + (b.x - 1) + '" cy="' + (b.y + 6.5) + '" rx="1" ry="1.8" fill="#ffffff" opacity="0.72"/>' +
+      '</g>'
+    ).join('');
+
+    const hollyMarkup = hollyAnchors.map((hx) =>
+      '<g transform="translate(' + hx + ', 5)">' +
+      '<ellipse class="xmas-holly-leaf" cx="-8" cy="2" rx="7.5" ry="3.4" transform="rotate(-18 -8 2)"/>' +
+      '<ellipse class="xmas-holly-leaf" cx="8" cy="2" rx="7.5" ry="3.4" transform="rotate(18 8 2)"/>' +
+      '<circle class="xmas-holly-berry" cx="-2.4" cy="4.2" r="2.2"/>' +
+      '<circle class="xmas-holly-berry" cx="2.4" cy="4.2" r="2.2"/>' +
+      '<circle class="xmas-holly-berry" cx="0" cy="1.6" r="2.2"/>' +
+      '</g>'
+    ).join('');
+
+    return (
+      '<svg viewBox="0 0 1440 40" preserveAspectRatio="xMidYMin slice" focusable="false">' +
+      '<path class="xmas-snow-cap" d="M0,0 L1440,0 L1440,6 C1340,12 1260,3 1160,9 C1040,14 960,4 840,10 C720,14 620,4 500,10 C380,14 280,4 160,10 C80,13 30,6 0,9 Z"/>' +
+      '<path class="xmas-wire" d="M0,4 Q180,26 360,5 Q540,26 720,5 Q900,26 1080,5 Q1260,26 1440,4"/>' +
+      '<path class="xmas-wire-highlight" d="M0,4 Q180,26 360,5 Q540,26 720,5 Q900,26 1080,5 Q1260,26 1440,4"/>' +
+      bulbsMarkup +
+      hollyMarkup +
+      '</svg>'
+    );
   }
 
   function ensureFrostRim() {
@@ -418,11 +596,7 @@
     const rim = document.createElement('div');
     rim.id = FROST_ID;
     rim.setAttribute('aria-hidden', 'true');
-    rim.innerHTML =
-      '<svg viewBox="0 0 1440 24" preserveAspectRatio="none" focusable="false">' +
-      '<path class="winter-frost-fill" d="M0,0 L1440,0 L1440,8 C1360,16 1290,4 1200,11 C1110,18 1030,6 940,12 C850,18 770,5 680,12 C590,19 510,6 420,13 C330,19 250,5 160,12 C90,17 40,8 0,11 Z"/>' +
-      '<path class="winter-frost-line" d="M0,11 C40,8 90,17 160,12 C250,5 330,19 420,13 C510,6 590,19 680,12 C770,5 850,18 940,12 C1030,6 1110,18 1200,11 C1290,4 1360,16 1440,8"/>' +
-      '</svg>';
+    rim.innerHTML = buildGarlandSvg();
     document.body.appendChild(rim);
   }
 
@@ -434,30 +608,37 @@
 
   function computeFlakeCount(w, h) {
     const area = Math.max(1, w * h);
-    // Densità equilibrata: ~34 fiocchi su smartphone, ~65 su desktop
-    const raw = Math.round(area / 22000);
-    return Math.max(26, Math.min(72, raw));
+    // Densità equilibrata e festosa: ~38 fiocchi su smartphone, ~74 su desktop
+    const raw = Math.round(area / 19500);
+    return Math.max(30, Math.min(78, raw));
   }
 
   function createFlake(w, h, randomY) {
     const depth = Math.random();
-    // 3 piani: sfondo piccolo e lento, medio morbido, primo piano cristallino occasionale
-    const layer = depth < 0.5 ? 0 : (depth < 0.86 ? 1 : 2);
-    const radius = layer === 0
-      ? 0.9 + Math.random() * 0.9
-      : layer === 1
-        ? 1.7 + Math.random() * 1.2
-        : 2.7 + Math.random() * 1.4;
-    const speedY = layer === 0
-      ? 14 + Math.random() * 14
-      : layer === 1
-        ? 26 + Math.random() * 18
-        : 38 + Math.random() * 22;
-    const alpha = layer === 0
-      ? 0.22 + Math.random() * 0.18
-      : layer === 1
-        ? 0.36 + Math.random() * 0.22
-        : 0.48 + Math.random() * 0.24;
+    // 3 piani: sfondo piccolo e lento, medio morbido, primo piano cristallino + scintille oro natalizio
+    const layer = depth < 0.46 ? 0 : (depth < 0.84 ? 1 : 2);
+    const goldSparkle = layer !== 2 && Math.random() < 0.13;
+    const radius = goldSparkle
+      ? 1.2 + Math.random() * 1.3
+      : layer === 0
+        ? 0.9 + Math.random() * 0.9
+        : layer === 1
+          ? 1.7 + Math.random() * 1.3
+          : 2.9 + Math.random() * 1.6;
+    const speedY = goldSparkle
+      ? 12 + Math.random() * 14
+      : layer === 0
+        ? 14 + Math.random() * 14
+        : layer === 1
+          ? 25 + Math.random() * 18
+          : 36 + Math.random() * 20;
+    const alpha = goldSparkle
+      ? 0.34 + Math.random() * 0.34
+      : layer === 0
+        ? 0.24 + Math.random() * 0.18
+        : layer === 1
+          ? 0.38 + Math.random() * 0.24
+          : 0.52 + Math.random() * 0.26;
 
     return {
       x: Math.random() * w,
@@ -469,9 +650,11 @@
       swayFreq: 0.35 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2,
       alpha,
-      crystal: layer === 2 && Math.random() < 0.55,
+      goldSparkle,
+      twinkleFreq: 1.5 + Math.random() * 2.2,
+      crystal: layer === 2 && !goldSparkle && Math.random() < 0.68,
       rot: Math.random() * Math.PI,
-      rotSpeed: (Math.random() - 0.5) * 0.7
+      rotSpeed: (Math.random() - 0.5) * 0.65
     };
   }
 
@@ -503,7 +686,7 @@
     c.translate(x, y);
     c.rotate(rot);
     c.strokeStyle = color;
-    c.lineWidth = Math.max(0.85, r * 0.24);
+    c.lineWidth = Math.max(0.85, r * 0.22);
     c.lineCap = 'round';
     c.beginPath();
     for (let i = 0; i < 3; i++) {
@@ -513,7 +696,40 @@
       c.moveTo(-dx, -dy);
       c.lineTo(dx, dy);
     }
+    // Piccole punte cristalline sui fiocchi più grandi
+    if (r >= 3.8) {
+      const branchPos = r * 0.58;
+      const branchLen = r * 0.28;
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * Math.PI) / 3;
+        const bx = Math.cos(angle) * branchPos;
+        const by = Math.sin(angle) * branchPos;
+        for (const side of [-0.55, 0.55]) {
+          const a = angle + side;
+          c.moveTo(bx, by);
+          c.lineTo(bx + Math.cos(a) * branchLen, by + Math.sin(a) * branchLen);
+        }
+      }
+    }
     c.stroke();
+    c.restore();
+  }
+
+  function drawSparkle(c, x, y, r, color) {
+    c.save();
+    c.translate(x, y);
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(0, -r * 1.9);
+    c.lineTo(r * 0.45, -r * 0.45);
+    c.lineTo(r * 1.9, 0);
+    c.lineTo(r * 0.45, r * 0.45);
+    c.lineTo(0, r * 1.9);
+    c.lineTo(-r * 0.45, r * 0.45);
+    c.lineTo(-r * 1.9, 0);
+    c.lineTo(-r * 0.45, -r * 0.45);
+    c.closePath();
+    c.fill();
     c.restore();
   }
 
@@ -547,12 +763,22 @@
       if (f.x < -12) f.x = viewportW + 10;
       else if (f.x > viewportW + 12) f.x = -10;
 
+      if (f.goldSparkle) {
+        const pulse = 0.55 + 0.45 * Math.sin(windTime * f.twinkleFreq + f.phase);
+        const alpha = (f.alpha * pulse * (light ? 0.78 : 1)).toFixed(3);
+        const goldColor = light
+          ? 'rgba(217, 119, 6, ' + alpha + ')'
+          : 'rgba(253, 230, 138, ' + alpha + ')';
+        drawSparkle(ctx, f.x, f.y, f.r, goldColor);
+        continue;
+      }
+
       const color = light
         ? 'rgba(92, 162, 214, ' + (f.alpha * 0.82).toFixed(3) + ')'
-        : 'rgba(232, 246, 255, ' + f.alpha.toFixed(3) + ')';
+        : 'rgba(236, 248, 255, ' + f.alpha.toFixed(3) + ')';
 
       if (f.crystal) {
-        drawCrystal(ctx, f.x, f.y, f.r * 1.15, f.rot, color);
+        drawCrystal(ctx, f.x, f.y, f.r * 1.18, f.rot, color);
       } else {
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -634,9 +860,9 @@
   }
 
   function modeLabel(mode) {
-    if (mode === 'frost') return 'Solo veste';
-    if (mode === 'off') return 'Spenta';
-    return 'Neve';
+    if (mode === 'frost') return 'Solo tema';
+    if (mode === 'off') return 'Spento';
+    return 'Natale';
   }
 
   function nextQuickMode(mode) {
@@ -679,13 +905,13 @@
     }
 
     btn.dataset.mode = state.mode;
-    const icon = state.mode === 'off' ? '❄' : (state.mode === 'frost' ? '🧊' : '❄️');
+    const icon = state.mode === 'off' ? '⚓' : (state.mode === 'frost' ? '✨' : '🎄');
     btn.textContent = icon + ' ' + modeLabel(state.mode);
     btn.setAttribute(
       'aria-label',
-      'Veste invernale: ' + modeLabel(state.mode) + '. Tocca per cambiare.'
+      'Veste natalizia: ' + modeLabel(state.mode) + '. Tocca per cambiare.'
     );
-    btn.title = 'Veste invernale (attiva fino al 6 gennaio): tocca per cambiare tra Neve, Solo veste e Spenta';
+    btn.title = 'Veste natalizia (attiva fino al 6 gennaio): tocca per cambiare tra Natale, Solo tema e Spento';
   }
 
   function syncSettingsCard(state) {
@@ -708,27 +934,27 @@
       card.setAttribute('aria-labelledby', 'winter-pref-title');
       card.innerHTML =
         '<div class="pref-head">' +
-        '<span class="pref-num" aria-hidden="true">❄</span>' +
+        '<span class="pref-num" aria-hidden="true">🎄</span>' +
         '<div>' +
-        '<h2 id="winter-pref-title">Veste invernale</h2>' +
-        '<p>Atmosfera invernale e neve leggera, attiva automaticamente fino al 6 gennaio.</p>' +
+        '<h2 id="winter-pref-title">Veste natalizia</h2>' +
+        '<p>Lucine di Natale, dettagli festivi e neve leggera, attivi automaticamente fino al 6 gennaio.</p>' +
         '</div>' +
         '</div>' +
         '<div class="winter-options" role="group" aria-labelledby="winter-pref-title">' +
         '<button type="button" class="winter-opt" data-winter-mode="auto" aria-pressed="false">' +
-        '<span class="winter-opt-icon" aria-hidden="true">❄️</span>' +
-        '<strong>Veste e neve</strong>' +
-        '<small>Sfondo invernale con fiocchi leggeri sullo schermo.</small>' +
+        '<span class="winter-opt-icon" aria-hidden="true">🎄</span>' +
+        '<strong>Natale e neve</strong>' +
+        '<small>Lucine animate, dettagli festivi e fiocchi di neve.</small>' +
         '</button>' +
         '<button type="button" class="winter-opt" data-winter-mode="frost" aria-pressed="false">' +
-        '<span class="winter-opt-icon" aria-hidden="true">🧊</span>' +
-        '<strong>Solo veste</strong>' +
-        '<small>Colori invernali senza animazione della neve.</small>' +
+        '<span class="winter-opt-icon" aria-hidden="true">✨</span>' +
+        '<strong>Solo tema</strong>' +
+        '<small>Atmosfera natalizia con luci fisse e senza neve animata.</small>' +
         '</button>' +
         '<button type="button" class="winter-opt" data-winter-mode="off" aria-pressed="false">' +
         '<span class="winter-opt-icon" aria-hidden="true">⚓</span>' +
         '<strong>Aspetto normale</strong>' +
-        '<small>Disattiva la veste invernale su questo dispositivo.</small>' +
+        '<small>Disattiva la veste natalizia su questo dispositivo.</small>' +
         '</button>' +
         '</div>';
 
