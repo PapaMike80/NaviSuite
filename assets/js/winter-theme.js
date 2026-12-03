@@ -4,15 +4,17 @@
  * - Si attiva automaticamente dal 1° dicembre fino all'Epifania (6 gennaio incluso)
  *   e si disattiva da sola dal 7 gennaio in poi.
  * - Include:
- *     • Ghirlanda luminosa natalizia con lucine colorate soffuse in alto
+ *     • Ghirlanda luminosa natalizia con lucine colorate soffuse e agrifoglio in alto
  *     • Nevicata stratificata su canvas con fiocchi cristallini e pulviscolo dorato
+ *     • Manto di neve soffice in fondo alla pagina con abeti innevati e sciatore animato
+ *     • Accumuli di neve morbidi sui bordi delle intestazioni, sul badge OGGI,
+ *       su alcune icone e sul pulsante menu ☰
  *     • Cappellino di Babbo Natale sull'icona "N" di NaviSuite
- *     • Atmosfera notturna invernale con accenti oro caldo e riflessi di brina
  * - Rispetta la data simulata di NaviDate (per prove admin da Impostazioni)
  *   e la preferenza di sistema prefers-reduced-motion.
  * - Consente a ogni utente di scegliere tra:
- *     'auto'  -> veste natalizia completa con neve e lucine animate
- *     'frost' -> solo veste natalizia (luci fisse, senza neve animata)
+ *     'auto'  -> veste natalizia completa con neve, lucine e sciatore animato
+ *     'frost' -> solo veste natalizia (luci e sciatore fermi, senza neve animata)
  *     'off'   -> aspetto normale
  * - Non interferisce con click/tap (pointer-events: none), con i colori operativi
  *   di turni/gradi o con la stampa (@media print).
@@ -39,24 +41,29 @@
     "%3Ccircle cx='31.5' cy='11.8' r='3.2' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='.8'/%3E" +
     "%3C/svg%3E\")";
 
-  // Accumulo di neve soffice largo (per tetto di card principali e intestazioni)
-  const SNOW_CAP_WIDE_SVG_URI =
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E" +
-    "%3Cpath d='M4,15 C14,4 38,2 64,9 C88,15 112,2 148,5 C182,8 206,15 236,8 C264,2 294,4 316,14 C318,17 312,19 302,17 C286,14 274,21 262,16 C248,11 232,19 214,16 C194,13 176,19 158,15 C136,11 116,20 96,15 C74,10 52,19 34,15 C20,12 8,19 4,15 Z' fill='%23f8fcff'/%3E" +
-    "%3Cpath d='M10,15 C24,18 38,12 56,16 C74,20 92,13 114,16 C136,19 156,12 178,16 C202,20 224,13 248,16 C270,19 290,13 310,16' fill='none' stroke='%23bae6fd' stroke-width='1.5' stroke-linecap='round' opacity='.85'/%3E" +
+  // Accumulo soffice e paffuto ripetibile in orizzontale (260x24 senza stiramenti!)
+  // Perfetto lungo il bordo inferiore delle intestazioni (es. sotto "Prova ora") e sul tetto delle card principali.
+  const SNOW_LEDGE_TILE_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 24'%3E" +
+    "%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E" +
+    "%3Cstop offset='0%25' stop-color='%23ffffff'/%3E" +
+    "%3Cstop offset='72%25' stop-color='%23edf7ff'/%3E" +
+    "%3Cstop offset='100%25' stop-color='%23cfe8fb'/%3E" +
+    "%3C/linearGradient%3E%3C/defs%3E" +
+    "%3Cpath d='M0,14 C16,3 42,2 64,10 C82,16 102,4 130,3 C158,2 178,15 202,9 C224,3 244,6 260,14 L260,18 C246,15 236,22 222,19 C206,16 196,21 180,18 C164,15 152,22 134,19 C116,16 104,21 88,18 C72,15 58,22 40,18 C24,15 12,21 0,18 Z' fill='url(%23g)'/%3E" +
+    "%3Cpath d='M18,9 C34,5 50,7 60,11 M110,7 C126,5 142,6 154,10 M214,8 C228,6 242,8 252,12' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='.95'/%3E" +
     "%3C/svg%3E\")";
 
-  // Accumulo di neve compatto d'angolo (per riquadri e tessere sparse)
-  const SNOW_CAP_CORNER_SVG_URI =
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 18' preserveAspectRatio='none'%3E" +
-    "%3Cpath d='M2,13 C12,2 34,1 54,7 C70,12 86,4 106,11 C109,14 102,16 94,14 C82,11 72,17 60,13 C46,9 32,16 18,13 C10,11 4,16 2,13 Z' fill='%23f8fcff'/%3E" +
-    "%3Cpath d='M7,13 C20,15 34,10 48,13 C64,16 78,11 98,14' fill='none' stroke='%23bae6fd' stroke-width='1.3' stroke-linecap='round' opacity='.85'/%3E" +
-    "%3C/svg%3E\")";
-
-  // Cappuccetto di neve per il pulsante menu ☰
-  const SNOW_CAP_MINI_SVG_URI =
-    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14' preserveAspectRatio='none'%3E" +
-    "%3Cpath d='M3,10 C9,2 20,1 28,5 C35,8 41,3 45,9 C46,12 41,13 36,11 C30,9 24,13 17,11 C11,9 5,13 3,10 Z' fill='%23f8fcff'/%3E" +
+  // Cumulo di neve paffuto per piccole icone quadrate, pulsante ☰ e badge OGGI (proporzioni fisse, mai schiacciato)
+  const SNOW_ICON_CAP_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 20'%3E" +
+    "%3Cdefs%3E%3ClinearGradient id='ic' x1='0' y1='0' x2='0' y2='1'%3E" +
+    "%3Cstop offset='0%25' stop-color='%23ffffff'/%3E" +
+    "%3Cstop offset='75%25' stop-color='%23eaf6ff'/%3E" +
+    "%3Cstop offset='100%25' stop-color='%23c4e2f8'/%3E" +
+    "%3C/linearGradient%3E%3C/defs%3E" +
+    "%3Cpath d='M3,13 C5,4 16,1 27,4 C36,6 44,2 51,8 C54,11 54,15 50,16 C45,17 43,13 38,14 C33,15 31,19 25,18 C19,17 17,13 12,15 C7,17 2,16 3,13 Z' fill='url(%23ic)'/%3E" +
+    "%3Cpath d='M11,7 C18,4 24,5 29,7 M38,6 C43,5 47,7 49,9' fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' opacity='.95'/%3E" +
     "%3C/svg%3E\")";
 
   let rafId = null;
@@ -320,192 +327,307 @@
         display: block;
       }
 
-      /* Manto di neve soffice e collinette in fondo alla pagina */
+      /* ===== Manto di neve soffice in fondo alla pagina + Abeti + Sciatore ===== */
       #navisuite-snow-ground {
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
-        height: 56px;
+        height: calc(74px + env(safe-area-inset-bottom, 0px));
         z-index: 9988;
         pointer-events: none;
         overflow: hidden;
-        filter: drop-shadow(0 -4px 14px rgba(186, 230, 253, 0.2));
       }
-      #navisuite-snow-ground svg {
-        display: block;
+      #navisuite-snow-ground .snow-ground-hills {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
         width: 100%;
         height: 100%;
+        display: block;
+        filter: drop-shadow(0 -4px 12px rgba(186, 230, 253, 0.22));
       }
       #navisuite-snow-ground .snow-hill-back {
-        fill: rgba(186, 230, 253, 0.34);
+        fill: rgba(186, 230, 253, 0.36);
       }
       #navisuite-snow-ground .snow-hill-mid {
-        fill: rgba(226, 243, 255, 0.68);
+        fill: rgba(226, 243, 255, 0.74);
       }
       #navisuite-snow-ground .snow-hill-front {
-        fill: rgba(248, 252, 255, 0.94);
+        fill: rgba(248, 252, 255, 0.96);
       }
       #navisuite-snow-ground .snow-crest {
         fill: none;
-        stroke: rgba(186, 230, 253, 0.85);
-        stroke-width: 1.5;
-      }
-      #navisuite-snow-ground .snow-pine {
-        fill: rgba(15, 76, 58, 0.72);
-      }
-      #navisuite-snow-ground .snow-pine-cap {
-        fill: rgba(240, 249, 255, 0.9);
+        stroke: rgba(186, 230, 253, 0.88);
+        stroke-width: 1.6;
       }
       #navisuite-snow-ground .snow-glint {
         fill: #ffffff;
         opacity: 0.92;
       }
-      html.navisuite-light #navisuite-snow-ground {
+
+      /* Abeti innevati a proporzioni fisse (mai schiacciati su mobile) */
+      #navisuite-snow-ground .snow-pines {
+        position: absolute;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        width: 68px;
+        height: 54px;
+        display: block;
+        pointer-events: none;
+      }
+      #navisuite-snow-ground .snow-pines-left {
+        left: 8px;
+      }
+      #navisuite-snow-ground .snow-pines-right {
+        right: 8px;
+        transform: scaleX(-1);
+      }
+      #navisuite-snow-ground .snow-pine-body {
+        fill: #0f513c;
+      }
+      #navisuite-snow-ground .snow-pine-body-alt {
+        fill: #15674c;
+      }
+      #navisuite-snow-ground .snow-pine-cap {
+        fill: #f0f9ff;
+      }
+
+      /* Sciatore natalizio che scia sul pendio di neve in fondo */
+      #navisuite-skier {
+        position: absolute;
+        left: 16%;
+        bottom: calc(17px + env(safe-area-inset-bottom, 0px));
+        width: 44px;
+        height: 38px;
+        z-index: 3;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 4px rgba(5, 22, 42, 0.34));
+        will-change: left, transform;
+      }
+      #navisuite-skier svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      #navisuite-skier .skier-spray {
+        opacity: 0;
+      }
+
+      @keyframes ns-skier-glide {
+        0% {
+          left: -58px;
+          transform: translateY(-10px) rotate(10deg);
+          opacity: 0;
+        }
+        5% {
+          opacity: 1;
+        }
+        20% {
+          left: 18%;
+          transform: translateY(2px) rotate(6deg);
+        }
+        38% {
+          left: 40%;
+          transform: translateY(-2px) rotate(-4deg);
+        }
+        55% {
+          left: 64%;
+          transform: translateY(3px) rotate(8deg);
+        }
+        72% {
+          left: 88%;
+          transform: translateY(-5px) rotate(-5deg);
+          opacity: 1;
+        }
+        82% {
+          left: calc(100% + 56px);
+          transform: translateY(-11px) rotate(4deg);
+          opacity: 0;
+        }
+        100% {
+          left: calc(100% + 56px);
+          transform: translateY(-11px) rotate(4deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes ns-skier-spray {
+        0%, 100% { opacity: 0.25; transform: translate(0, 0) scale(0.85); }
+        50% { opacity: 0.9; transform: translate(-4px, -2px) scale(1.15); }
+      }
+
+      html.navisuite-winter-snow #navisuite-skier {
+        animation: ns-skier-glide 13.5s linear infinite;
+      }
+      html.navisuite-winter-snow #navisuite-skier .skier-spray {
+        opacity: 0.78;
+        animation: ns-skier-spray 0.55s ease-in-out infinite;
+      }
+
+      html.navisuite-light #navisuite-snow-ground .snow-ground-hills {
         filter: drop-shadow(0 -3px 10px rgba(56, 130, 195, 0.16));
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-back {
         fill: rgba(147, 197, 253, 0.36);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-mid {
-        fill: rgba(214, 235, 250, 0.78);
+        fill: rgba(214, 235, 250, 0.8);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-front {
-        fill: rgba(255, 255, 255, 0.96);
+        fill: rgba(255, 255, 255, 0.97);
       }
       html.navisuite-light #navisuite-snow-ground .snow-crest {
-        stroke: rgba(125, 185, 228, 0.72);
+        stroke: rgba(125, 185, 228, 0.76);
       }
+
       @media (max-width: 640px) {
         #navisuite-snow-ground {
-          height: 40px;
+          height: calc(58px + env(safe-area-inset-bottom, 0px));
+        }
+        #navisuite-snow-ground .snow-pines {
+          bottom: calc(11px + env(safe-area-inset-bottom, 0px));
+          width: 54px;
+          height: 44px;
+        }
+        #navisuite-skier {
+          bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+          width: 38px;
+          height: 33px;
         }
       }
 
-      /* Spazio extra sotto il footer per non sovrapporsi al manto di neve */
+      /* Spazio extra sotto il footer per lasciare libero il manto innevato e lo sciatore */
       html.navisuite-winter #navisuite-support-footer {
-        margin-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+        margin-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
       }
 
-      /* Accumuli di neve posati sui bordi superiori di card principali e intestazioni */
-      html.navisuite-winter .access-card,
-      html.navisuite-winter .choice-card,
-      html.navisuite-winter .oggi-header,
+      /* ===== Accumuli di neve soffici e paffuti ===== */
+
+      /* 1. Bordo inferiore delle intestazioni (es. sotto "Prova ora" in Il mio turno):
+            accumulo di neve soffice e ripetuto senza stiramenti */
       html.navisuite-winter .page-header,
+      html.navisuite-winter .oggi-header,
       html.navisuite-winter .archive-header {
+        position: relative;
+        overflow: visible !important;
+      }
+      html.navisuite-winter .page-header::after,
+      html.navisuite-winter .oggi-header::after,
+      html.navisuite-winter .archive-header::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -11px;
+        height: 22px;
+        background-image: ${SNOW_LEDGE_TILE_SVG_URI};
+        background-repeat: repeat-x;
+        background-size: 250px 22px;
+        background-position: left bottom;
+        pointer-events: none;
+        z-index: 6;
+        filter: drop-shadow(0 3px 5px rgba(4, 16, 32, 0.34));
+      }
+      html.navisuite-winter.navisuite-light .page-header::after,
+      html.navisuite-winter.navisuite-light .oggi-header::after,
+      html.navisuite-winter.navisuite-light .archive-header::after {
+        filter: drop-shadow(0 2px 4px rgba(56, 122, 182, 0.24));
+      }
+
+      /* 2. Tetto innevato soffice sulle card principali di Login e Home */
+      html.navisuite-winter .access-card,
+      html.navisuite-winter .choice-card {
         position: relative;
       }
       html.navisuite-winter .access-card::before,
-      html.navisuite-winter .choice-card::before,
-      html.navisuite-winter .oggi-header::before,
-      html.navisuite-winter .page-header::before,
-      html.navisuite-winter .archive-header::before {
+      html.navisuite-winter .choice-card::before {
         content: "";
         position: absolute;
-        top: -10px;
-        left: 18px;
-        right: 18px;
-        height: 18px;
-        background-image: ${SNOW_CAP_WIDE_SVG_URI};
+        top: -11px;
+        left: 16px;
+        right: 16px;
+        height: 20px;
+        background-image: ${SNOW_LEDGE_TILE_SVG_URI};
+        background-repeat: repeat-x;
+        background-size: 240px 20px;
+        background-position: center bottom;
+        pointer-events: none;
+        z-index: 4;
+        filter: drop-shadow(0 3px 5px rgba(4, 16, 32, 0.32));
+      }
+
+      /* 3. Cumulo di neve paffuto sopra la pastiglia "OGGI" in Il mio turno */
+      html.navisuite-winter .mt-oggi {
+        overflow: visible !important;
+      }
+      html.navisuite-winter .mt-oggi::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        width: 36px;
+        height: 12px;
+        transform: translateX(-50%);
+        background-image: ${SNOW_ICON_CAP_SVG_URI};
         background-size: 100% 100%;
         background-repeat: no-repeat;
         pointer-events: none;
         z-index: 4;
-        filter: drop-shadow(0 3px 5px rgba(5, 18, 34, 0.32));
-        opacity: 0.94;
-      }
-      html.navisuite-winter.navisuite-light .access-card::before,
-      html.navisuite-winter.navisuite-light .choice-card::before,
-      html.navisuite-winter.navisuite-light .oggi-header::before,
-      html.navisuite-winter.navisuite-light .page-header::before,
-      html.navisuite-winter.navisuite-light .archive-header::before {
-        filter: drop-shadow(0 2px 4px rgba(56, 122, 182, 0.24));
+        filter: drop-shadow(0 2px 2px rgba(4, 18, 32, 0.36));
       }
 
-      /* Piccoli accumuli sparsi qua e là su tessere Home, menu, card Oggi e Impostazioni */
-      html.navisuite-winter #appChoice .app-card.primo,
-      html.navisuite-winter #appChoice .app-card:nth-child(3n+1),
-      html.navisuite-winter .oggi-card:nth-child(3n+1),
-      html.navisuite-winter .pref-card:nth-child(odd),
-      html.navisuite-winter .ns-tile.ns-wide,
-      html.navisuite-winter .ns-tile:nth-child(4n+2) {
-        position: relative;
+      /* 4. Piccoli cumuli di neve posati sopra alcune icone quadrate del menu e della Home
+            (mai strisce piatte sopra i testi o i bordi dei riquadri) */
+      html.navisuite-winter #navisuite-popup .ns-grid-main .ns-tile:nth-child(odd) > span,
+      html.navisuite-winter #navisuite-popup .ns-grid-main .ns-tile:nth-child(4) > span,
+      html.navisuite-winter #navisuite-popup .ns-grid-small .ns-tile:nth-child(3n+1) > span,
+      html.navisuite-winter #appChoice .app-card.primo .app-icon,
+      html.navisuite-winter #appChoice .app-card:nth-child(3n+2) .app-icon {
+        position: relative !important;
+        overflow: visible !important;
       }
-      html.navisuite-winter #appChoice .app-card.primo::before,
-      html.navisuite-winter #appChoice .app-card:nth-child(3n+1)::before {
+      html.navisuite-winter #navisuite-popup .ns-grid-main .ns-tile:nth-child(odd) > span::before,
+      html.navisuite-winter #navisuite-popup .ns-grid-main .ns-tile:nth-child(4) > span::before,
+      html.navisuite-winter #navisuite-popup .ns-grid-small .ns-tile:nth-child(3n+1) > span::before,
+      html.navisuite-winter #appChoice .app-card.primo .app-icon::before,
+      html.navisuite-winter #appChoice .app-card:nth-child(3n+2) .app-icon::before {
         content: "";
         position: absolute;
-        top: -8px;
-        right: 12px;
-        width: 78px;
-        height: 14px;
-        background-image: ${SNOW_CAP_CORNER_SVG_URI};
+        top: -7px;
+        left: -3px;
+        right: -3px;
+        height: 13px;
+        background-image: ${SNOW_ICON_CAP_SVG_URI};
         background-size: 100% 100%;
         background-repeat: no-repeat;
         pointer-events: none;
         z-index: 3;
-        filter: drop-shadow(0 2px 3px rgba(5, 18, 34, 0.28));
-        opacity: 0.92;
+        filter: drop-shadow(0 2px 3px rgba(4, 16, 32, 0.36));
       }
-      html.navisuite-winter #appChoice .app-card:nth-child(6n+1)::before {
-        right: auto;
-        left: 12px;
+      html.navisuite-winter #navisuite-popup .ns-grid-main .ns-tile:nth-child(4) > span::before,
+      html.navisuite-winter #appChoice .app-card:nth-child(6n+2) .app-icon::before {
         transform: scaleX(-1);
       }
 
-      /* Accumuli interni sul bordo alto per contenitori con overflow: hidden */
-      html.navisuite-winter .ns-menu-dialog::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 18px;
-        right: 18px;
-        height: 14px;
-        background-image: ${SNOW_CAP_WIDE_SVG_URI};
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        pointer-events: none;
-        z-index: 3;
-        opacity: 0.88;
+      /* 5. Cappuccetto di neve paffuto sul pulsante menu ☰ */
+      html.navisuite-winter #navisuite-header-menu {
+        overflow: visible !important;
       }
-      html.navisuite-winter .oggi-card:nth-child(3n+1)::before,
-      html.navisuite-winter .pref-card:nth-child(odd)::before,
-      html.navisuite-winter .ns-tile.ns-wide::before,
-      html.navisuite-winter .ns-tile:nth-child(4n+2)::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        right: 10px;
-        width: 82px;
-        height: 12px;
-        background-image: ${SNOW_CAP_CORNER_SVG_URI};
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
-        pointer-events: none;
-        z-index: 3;
-        opacity: 0.86;
-      }
-      html.navisuite-winter .oggi-card:nth-child(6n+1)::before,
-      html.navisuite-winter .pref-card:nth-child(4n+1)::before {
-        right: auto;
-        left: 12px;
-        transform: scaleX(-1);
-      }
-
-      /* Cappuccetto di neve anche sul pulsante menu ☰ */
       html.navisuite-winter #navisuite-header-menu::before {
         content: "";
         position: absolute;
-        top: -6px;
-        left: 2px;
-        right: 2px;
-        height: 11px;
-        background-image: ${SNOW_CAP_MINI_SVG_URI};
+        top: -8px;
+        left: -1px;
+        right: -1px;
+        height: 14px;
+        background-image: ${SNOW_ICON_CAP_SVG_URI};
         background-size: 100% 100%;
         background-repeat: no-repeat;
         pointer-events: none;
         z-index: 2;
-        filter: drop-shadow(0 1px 2px rgba(5, 18, 34, 0.35));
+        filter: drop-shadow(0 2px 3px rgba(4, 16, 32, 0.42));
       }
 
       /* Riflesso oro e brina sulle card principali e intestazioni (senza toccare colori operativi) */
@@ -589,12 +711,6 @@
           radial-gradient(460px 180px at 14% 0%, rgba(251, 191, 36, 0.1), transparent 70%),
           radial-gradient(420px 180px at 88% 0%, rgba(220, 38, 38, 0.09), transparent 70%),
           linear-gradient(165deg, #0e283b, #081a29) !important;
-      }
-      html.navisuite-winter .ns-saluto::after {
-        content: "🎄";
-        font-size: 0.8em;
-        margin-left: 2px;
-        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.32));
       }
 
       html.navisuite-winter:not(.navisuite-light) #navisuite-support-footer {
@@ -733,14 +849,12 @@
         .shared-brand-mark::before,
         .access-card::before,
         .choice-card::before,
-        .oggi-header::before,
-        .page-header::before,
-        .archive-header::before,
-        .ns-menu-dialog::before,
-        #appChoice .app-card::before,
-        .oggi-card::before,
-        .pref-card::before,
-        .ns-tile::before,
+        .page-header::after,
+        .oggi-header::after,
+        .archive-header::after,
+        .mt-oggi::before,
+        #navisuite-popup .ns-tile > span::before,
+        #appChoice .app-card .app-icon::before,
         #navisuite-header-menu::before {
           display: none !important;
         }
@@ -750,7 +864,9 @@
           display: none !important;
         }
         #navisuite-winter-frost .xmas-bulb,
-        #navisuite-winter-frost .xmas-halo {
+        #navisuite-winter-frost .xmas-halo,
+        #navisuite-skier,
+        #navisuite-skier .skier-spray {
           animation: none !important;
         }
       }
@@ -827,48 +943,87 @@
     if (rim) rim.remove();
   }
 
-  function buildSnowGroundSvg() {
-    // Manto di neve stratificato in fondo alla pagina: più alto ai bordi laterali
-    // (con piccoli abeti innevati) e più basso al centro per non coprire i contenuti.
+  function buildPinesSvg(cls) {
     return (
-      '<svg viewBox="0 0 1440 76" preserveAspectRatio="none" focusable="false">' +
-      // Collina innevata sullo sfondo
-      '<path class="snow-hill-back" d="M0,76 L0,24 C120,10 250,38 410,44 C560,50 670,38 760,46 C870,55 1010,36 1160,34 C1290,32 1375,14 1440,22 L1440,76 Z"/>' +
-      // Piccoli abeti innevati discreti agli angoli
-      '<g transform="translate(52,16)">' +
-      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
-      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
-      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
-      '<path class="snow-pine-cap" d="M14,11 L6,22 C10,19 18,19 22,22 Z"/>' +
-      '</g>' +
-      '<g transform="translate(92,26) scale(0.75)">' +
-      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
-      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
-      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
-      '</g>' +
-      '<g transform="translate(1352,14)">' +
-      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
-      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
-      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
-      '<path class="snow-pine-cap" d="M14,11 L6,22 C10,19 18,19 22,22 Z"/>' +
-      '</g>' +
-      '<g transform="translate(1318,27) scale(0.72)">' +
-      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
-      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
-      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
-      '</g>' +
-      // Duna centrale morbida
-      '<path class="snow-hill-mid" d="M0,76 L0,36 C150,24 290,54 460,52 C620,50 740,60 900,52 C1060,44 1210,56 1340,36 C1385,30 1418,28 1440,34 L1440,76 Z"/>' +
-      // Manto di neve in primo piano
-      '<path class="snow-hill-front" d="M0,76 L0,46 C95,38 195,58 315,58 C445,58 555,66 710,62 C865,58 985,66 1125,57 C1245,49 1355,40 1440,46 L1440,76 Z"/>' +
-      '<path class="snow-crest" d="M0,46 C95,38 195,58 315,58 C445,58 555,66 710,62 C865,58 985,66 1125,57 C1245,49 1355,40 1440,46"/>' +
-      // Piccoli luccichii sulla neve
-      '<circle class="snow-glint" cx="165" cy="58" r="1.6"/>' +
-      '<circle class="snow-glint" cx="420" cy="64" r="1.3"/>' +
-      '<circle class="snow-glint" cx="735" cy="67" r="1.5"/>' +
-      '<circle class="snow-glint" cx="1040" cy="65" r="1.4"/>' +
-      '<circle class="snow-glint" cx="1275" cy="56" r="1.7"/>' +
+      '<svg class="snow-pines ' + cls + '" viewBox="0 0 74 58" focusable="false">' +
+      // Abete principale con neve sui rami
+      '<rect x="20" y="45" width="5" height="10" rx="1.5" fill="#5c3a21"/>' +
+      '<polygon class="snow-pine-body" points="22.5,4 6,27 39,27"/>' +
+      '<polygon class="snow-pine-body" points="22.5,16 3,40 42,40"/>' +
+      '<polygon class="snow-pine-body" points="22.5,27 1,49 44,49"/>' +
+      '<path class="snow-pine-cap" d="M22.5,4 L14,16 C18,14 27,14 31,16 Z"/>' +
+      '<path class="snow-pine-cap" d="M22.5,16 L11,28 C16,25 29,25 34,28 Z"/>' +
+      '<path class="snow-pine-cap" d="M22.5,28 L10,39 C16,36 29,36 35,39 Z"/>' +
+      // Abete più piccolo accanto
+      '<rect x="52" y="47" width="4" height="8" rx="1.2" fill="#5c3a21"/>' +
+      '<polygon class="snow-pine-body-alt" points="54,18 41,37 67,37"/>' +
+      '<polygon class="snow-pine-body-alt" points="54,28 38,49 70,49"/>' +
+      '<path class="snow-pine-cap" d="M54,18 L47,28 C50,26 58,26 61,28 Z"/>' +
+      '<path class="snow-pine-cap" d="M54,28 L45,38 C49,36 59,36 63,38 Z"/>' +
       '</svg>'
+    );
+  }
+
+  function buildSkierSvg() {
+    // Sciatore natalizio con giacca rossa, sciarpa dorata, cappellino e spruzzo di neve
+    return (
+      '<div id="navisuite-skier" aria-hidden="true">' +
+      '<svg viewBox="0 0 56 46" focusable="false">' +
+      // Spruzzo di neve dietro gli sci
+      '<g class="skier-spray">' +
+      '<circle cx="7" cy="36" r="2.6" fill="#ffffff" opacity="0.88"/>' +
+      '<circle cx="12" cy="33" r="1.9" fill="#e0f2fe" opacity="0.82"/>' +
+      '<circle cx="4" cy="32" r="1.5" fill="#ffffff" opacity="0.72"/>' +
+      '</g>' +
+      // Sci (due lame con punta ricurva in avanti)
+      '<path d="M9,39 L44,41 C48,41 50,39 51,36" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<path d="M13,36 L47,38 C51,38 53,36 54,33" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round"/>' +
+      // Bastoncino posteriore
+      '<line x1="25" y1="22" x2="10" y2="31" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="12.5" cy="29.6" r="1.8" fill="none" stroke="#e2e8f0" stroke-width="1.1"/>' +
+      // Gambe in piega da discesa
+      '<path d="M24,27 L31,32 L26,37" fill="none" stroke="#1e293b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M27,27 L35,31 L31,36" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      // Sciarpa dorata al vento
+      '<path d="M29,17 C22,16 17,19 12,17" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>' +
+      // Giacca rossa natalizia
+      '<path d="M23,26 C24,19 29,16 35,18 L34,27 Z" fill="#ef4444" stroke="#b91c1c" stroke-width="0.9" stroke-linejoin="round"/>' +
+      // Braccio proteso in avanti + bastoncino anteriore
+      '<path d="M32,20 L40,24" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<line x1="40" y1="24" x2="29" y2="35" stroke="#e2e8f0" stroke-width="1.5" stroke-linecap="round"/>' +
+      // Testa + mascherina
+      '<circle cx="36.5" cy="13.5" r="4.2" fill="#fed7aa"/>' +
+      '<rect x="37.4" y="11.8" width="3.8" height="2.4" rx="1.1" fill="#0f172a"/>' +
+      // Cappellino di Babbo Natale / berretto rosso con pom-pom bianco
+      '<path d="M32,12 C33,7 39,6 42,10 C39,10 35,11 32,12 Z" fill="#dc2626"/>' +
+      '<path d="M32.5,11.5 C30,9.5 28,9.5 26.5,11" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<rect x="31.5" y="10.8" width="9.8" height="2.2" rx="1.1" fill="#ffffff"/>' +
+      '<circle cx="26.2" cy="11.2" r="2" fill="#ffffff"/>' +
+      '</svg>' +
+      '</div>'
+    );
+  }
+
+  function buildSnowGroundMarkup() {
+    // Manto innevato soffice su tutta la larghezza + abeti a proporzioni fisse + sciatore
+    const hillsSvg =
+      '<svg class="snow-ground-hills" viewBox="0 0 1440 86" preserveAspectRatio="none" focusable="false">' +
+      '<path class="snow-hill-back" d="M0,86 L0,28 C140,12 290,42 460,44 C640,46 780,28 960,40 C1140,52 1300,16 1440,26 L1440,86 Z"/>' +
+      '<path class="snow-hill-mid" d="M0,86 L0,40 C170,22 330,56 520,52 C700,48 860,60 1050,48 C1220,38 1340,28 1440,38 L1440,86 Z"/>' +
+      '<path class="snow-hill-front" d="M0,86 L0,52 C110,40 230,62 380,60 C540,58 670,68 835,62 C995,56 1130,66 1275,52 C1350,45 1405,44 1440,50 L1440,86 Z"/>' +
+      '<path class="snow-crest" d="M0,52 C110,40 230,62 380,60 C540,58 670,68 835,62 C995,56 1130,66 1275,52 C1350,45 1405,44 1440,50"/>' +
+      '<circle class="snow-glint" cx="185" cy="64" r="1.8"/>' +
+      '<circle class="snow-glint" cx="465" cy="68" r="1.5"/>' +
+      '<circle class="snow-glint" cx="760" cy="70" r="1.7"/>' +
+      '<circle class="snow-glint" cx="1070" cy="67" r="1.5"/>' +
+      '<circle class="snow-glint" cx="1290" cy="60" r="1.8"/>' +
+      '</svg>';
+
+    return (
+      hillsSvg +
+      buildPinesSvg('snow-pines-left') +
+      buildPinesSvg('snow-pines-right') +
+      buildSkierSvg()
     );
   }
 
@@ -878,7 +1033,7 @@
     const ground = document.createElement('div');
     ground.id = GROUND_ID;
     ground.setAttribute('aria-hidden', 'true');
-    ground.innerHTML = buildSnowGroundSvg();
+    ground.innerHTML = buildSnowGroundMarkup();
     document.body.appendChild(ground);
   }
 
@@ -1219,19 +1374,19 @@
         '<span class="pref-num" aria-hidden="true">🎄</span>' +
         '<div>' +
         '<h2 id="winter-pref-title">Veste natalizia</h2>' +
-        '<p>Lucine di Natale, dettagli festivi e neve leggera, attivi automaticamente fino al 6 gennaio.</p>' +
+        '<p>Lucine di Natale, accumuli di neve, sciatore e nevicata leggera, attivi automaticamente fino al 6 gennaio.</p>' +
         '</div>' +
         '</div>' +
         '<div class="winter-options" role="group" aria-labelledby="winter-pref-title">' +
         '<button type="button" class="winter-opt" data-winter-mode="auto" aria-pressed="false">' +
         '<span class="winter-opt-icon" aria-hidden="true">🎄</span>' +
         '<strong>Natale e neve</strong>' +
-        '<small>Lucine animate, dettagli festivi e fiocchi di neve.</small>' +
+        '<small>Lucine, accumuli di neve, sciatore e fiocchi animati.</small>' +
         '</button>' +
         '<button type="button" class="winter-opt" data-winter-mode="frost" aria-pressed="false">' +
         '<span class="winter-opt-icon" aria-hidden="true">✨</span>' +
         '<strong>Solo tema</strong>' +
-        '<small>Atmosfera natalizia con luci fisse e senza neve animata.</small>' +
+        '<small>Atmosfera natalizia con luci e sciatore fermi, senza neve animata.</small>' +
         '</button>' +
         '<button type="button" class="winter-opt" data-winter-mode="off" aria-pressed="false">' +
         '<span class="winter-opt-icon" aria-hidden="true">⚓</span>' +
