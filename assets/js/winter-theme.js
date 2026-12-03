@@ -23,6 +23,7 @@
   const STORAGE_KEY = 'navisuite.winterTheme';
   const STYLE_ID = 'navisuite-winter-style';
   const FROST_ID = 'navisuite-winter-frost';
+  const GROUND_ID = 'navisuite-snow-ground';
   const CANVAS_ID = 'navisuite-snow-canvas';
   const SETTINGS_CARD_ID = 'winter-theme-preference';
   const MENU_TOGGLE_ID = 'ns-winter-toggle';
@@ -36,6 +37,26 @@
     "%3Cpath d='M9 19 C11 11 19 7 27 11 C22 10 17 14 16 19 Z' fill='%23ef4444' opacity='.75'/%3E" +
     "%3Crect x='3' y='19.5' width='20' height='5.2' rx='2.6' fill='%23f8fafc' stroke='%23cbd5e1' stroke-width='.8'/%3E" +
     "%3Ccircle cx='31.5' cy='11.8' r='3.2' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='.8'/%3E" +
+    "%3C/svg%3E\")";
+
+  // Accumulo di neve soffice largo (per tetto di card principali e intestazioni)
+  const SNOW_CAP_WIDE_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22' preserveAspectRatio='none'%3E" +
+    "%3Cpath d='M4,15 C14,4 38,2 64,9 C88,15 112,2 148,5 C182,8 206,15 236,8 C264,2 294,4 316,14 C318,17 312,19 302,17 C286,14 274,21 262,16 C248,11 232,19 214,16 C194,13 176,19 158,15 C136,11 116,20 96,15 C74,10 52,19 34,15 C20,12 8,19 4,15 Z' fill='%23f8fcff'/%3E" +
+    "%3Cpath d='M10,15 C24,18 38,12 56,16 C74,20 92,13 114,16 C136,19 156,12 178,16 C202,20 224,13 248,16 C270,19 290,13 310,16' fill='none' stroke='%23bae6fd' stroke-width='1.5' stroke-linecap='round' opacity='.85'/%3E" +
+    "%3C/svg%3E\")";
+
+  // Accumulo di neve compatto d'angolo (per riquadri e tessere sparse)
+  const SNOW_CAP_CORNER_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 18' preserveAspectRatio='none'%3E" +
+    "%3Cpath d='M2,13 C12,2 34,1 54,7 C70,12 86,4 106,11 C109,14 102,16 94,14 C82,11 72,17 60,13 C46,9 32,16 18,13 C10,11 4,16 2,13 Z' fill='%23f8fcff'/%3E" +
+    "%3Cpath d='M7,13 C20,15 34,10 48,13 C64,16 78,11 98,14' fill='none' stroke='%23bae6fd' stroke-width='1.3' stroke-linecap='round' opacity='.85'/%3E" +
+    "%3C/svg%3E\")";
+
+  // Cappuccetto di neve per il pulsante menu ☰
+  const SNOW_CAP_MINI_SVG_URI =
+    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14' preserveAspectRatio='none'%3E" +
+    "%3Cpath d='M3,10 C9,2 20,1 28,5 C35,8 41,3 45,9 C46,12 41,13 36,11 C30,9 24,13 17,11 C11,9 5,13 3,10 Z' fill='%23f8fcff'/%3E" +
     "%3C/svg%3E\")";
 
   let rafId = null;
@@ -299,6 +320,194 @@
         display: block;
       }
 
+      /* Manto di neve soffice e collinette in fondo alla pagina */
+      #navisuite-snow-ground {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 56px;
+        z-index: 9988;
+        pointer-events: none;
+        overflow: hidden;
+        filter: drop-shadow(0 -4px 14px rgba(186, 230, 253, 0.2));
+      }
+      #navisuite-snow-ground svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #navisuite-snow-ground .snow-hill-back {
+        fill: rgba(186, 230, 253, 0.34);
+      }
+      #navisuite-snow-ground .snow-hill-mid {
+        fill: rgba(226, 243, 255, 0.68);
+      }
+      #navisuite-snow-ground .snow-hill-front {
+        fill: rgba(248, 252, 255, 0.94);
+      }
+      #navisuite-snow-ground .snow-crest {
+        fill: none;
+        stroke: rgba(186, 230, 253, 0.85);
+        stroke-width: 1.5;
+      }
+      #navisuite-snow-ground .snow-pine {
+        fill: rgba(15, 76, 58, 0.72);
+      }
+      #navisuite-snow-ground .snow-pine-cap {
+        fill: rgba(240, 249, 255, 0.9);
+      }
+      #navisuite-snow-ground .snow-glint {
+        fill: #ffffff;
+        opacity: 0.92;
+      }
+      html.navisuite-light #navisuite-snow-ground {
+        filter: drop-shadow(0 -3px 10px rgba(56, 130, 195, 0.16));
+      }
+      html.navisuite-light #navisuite-snow-ground .snow-hill-back {
+        fill: rgba(147, 197, 253, 0.36);
+      }
+      html.navisuite-light #navisuite-snow-ground .snow-hill-mid {
+        fill: rgba(214, 235, 250, 0.78);
+      }
+      html.navisuite-light #navisuite-snow-ground .snow-hill-front {
+        fill: rgba(255, 255, 255, 0.96);
+      }
+      html.navisuite-light #navisuite-snow-ground .snow-crest {
+        stroke: rgba(125, 185, 228, 0.72);
+      }
+      @media (max-width: 640px) {
+        #navisuite-snow-ground {
+          height: 40px;
+        }
+      }
+
+      /* Spazio extra sotto il footer per non sovrapporsi al manto di neve */
+      html.navisuite-winter #navisuite-support-footer {
+        margin-bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      /* Accumuli di neve posati sui bordi superiori di card principali e intestazioni */
+      html.navisuite-winter .access-card,
+      html.navisuite-winter .choice-card,
+      html.navisuite-winter .oggi-header,
+      html.navisuite-winter .page-header,
+      html.navisuite-winter .archive-header {
+        position: relative;
+      }
+      html.navisuite-winter .access-card::before,
+      html.navisuite-winter .choice-card::before,
+      html.navisuite-winter .oggi-header::before,
+      html.navisuite-winter .page-header::before,
+      html.navisuite-winter .archive-header::before {
+        content: "";
+        position: absolute;
+        top: -10px;
+        left: 18px;
+        right: 18px;
+        height: 18px;
+        background-image: ${SNOW_CAP_WIDE_SVG_URI};
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 4;
+        filter: drop-shadow(0 3px 5px rgba(5, 18, 34, 0.32));
+        opacity: 0.94;
+      }
+      html.navisuite-winter.navisuite-light .access-card::before,
+      html.navisuite-winter.navisuite-light .choice-card::before,
+      html.navisuite-winter.navisuite-light .oggi-header::before,
+      html.navisuite-winter.navisuite-light .page-header::before,
+      html.navisuite-winter.navisuite-light .archive-header::before {
+        filter: drop-shadow(0 2px 4px rgba(56, 122, 182, 0.24));
+      }
+
+      /* Piccoli accumuli sparsi qua e là su tessere Home, menu, card Oggi e Impostazioni */
+      html.navisuite-winter #appChoice .app-card.primo,
+      html.navisuite-winter #appChoice .app-card:nth-child(3n+1),
+      html.navisuite-winter .oggi-card:nth-child(3n+1),
+      html.navisuite-winter .pref-card:nth-child(odd),
+      html.navisuite-winter .ns-tile.ns-wide,
+      html.navisuite-winter .ns-tile:nth-child(4n+2) {
+        position: relative;
+      }
+      html.navisuite-winter #appChoice .app-card.primo::before,
+      html.navisuite-winter #appChoice .app-card:nth-child(3n+1)::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        right: 12px;
+        width: 78px;
+        height: 14px;
+        background-image: ${SNOW_CAP_CORNER_SVG_URI};
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 3;
+        filter: drop-shadow(0 2px 3px rgba(5, 18, 34, 0.28));
+        opacity: 0.92;
+      }
+      html.navisuite-winter #appChoice .app-card:nth-child(6n+1)::before {
+        right: auto;
+        left: 12px;
+        transform: scaleX(-1);
+      }
+
+      /* Accumuli interni sul bordo alto per contenitori con overflow: hidden */
+      html.navisuite-winter .ns-menu-dialog::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 18px;
+        right: 18px;
+        height: 14px;
+        background-image: ${SNOW_CAP_WIDE_SVG_URI};
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0.88;
+      }
+      html.navisuite-winter .oggi-card:nth-child(3n+1)::before,
+      html.navisuite-winter .pref-card:nth-child(odd)::before,
+      html.navisuite-winter .ns-tile.ns-wide::before,
+      html.navisuite-winter .ns-tile:nth-child(4n+2)::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 10px;
+        width: 82px;
+        height: 12px;
+        background-image: ${SNOW_CAP_CORNER_SVG_URI};
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 3;
+        opacity: 0.86;
+      }
+      html.navisuite-winter .oggi-card:nth-child(6n+1)::before,
+      html.navisuite-winter .pref-card:nth-child(4n+1)::before {
+        right: auto;
+        left: 12px;
+        transform: scaleX(-1);
+      }
+
+      /* Cappuccetto di neve anche sul pulsante menu ☰ */
+      html.navisuite-winter #navisuite-header-menu::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 2px;
+        right: 2px;
+        height: 11px;
+        background-image: ${SNOW_CAP_MINI_SVG_URI};
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        z-index: 2;
+        filter: drop-shadow(0 1px 2px rgba(5, 18, 34, 0.35));
+      }
+
       /* Riflesso oro e brina sulle card principali e intestazioni (senza toccare colori operativi) */
       html.navisuite-winter:not(.navisuite-light) .access-card,
       html.navisuite-winter:not(.navisuite-light) .choice-card,
@@ -517,10 +726,22 @@
       @media print {
         #navisuite-snow-canvas,
         #navisuite-winter-frost,
+        #navisuite-snow-ground,
         #${MENU_TOGGLE_ID},
         .login-brand span::before,
         .portal-brand span::before,
-        .shared-brand-mark::before {
+        .shared-brand-mark::before,
+        .access-card::before,
+        .choice-card::before,
+        .oggi-header::before,
+        .page-header::before,
+        .archive-header::before,
+        .ns-menu-dialog::before,
+        #appChoice .app-card::before,
+        .oggi-card::before,
+        .pref-card::before,
+        .ns-tile::before,
+        #navisuite-header-menu::before {
           display: none !important;
         }
       }
@@ -604,6 +825,67 @@
     if (typeof document === 'undefined') return;
     const rim = document.getElementById(FROST_ID);
     if (rim) rim.remove();
+  }
+
+  function buildSnowGroundSvg() {
+    // Manto di neve stratificato in fondo alla pagina: più alto ai bordi laterali
+    // (con piccoli abeti innevati) e più basso al centro per non coprire i contenuti.
+    return (
+      '<svg viewBox="0 0 1440 76" preserveAspectRatio="none" focusable="false">' +
+      // Collina innevata sullo sfondo
+      '<path class="snow-hill-back" d="M0,76 L0,24 C120,10 250,38 410,44 C560,50 670,38 760,46 C870,55 1010,36 1160,34 C1290,32 1375,14 1440,22 L1440,76 Z"/>' +
+      // Piccoli abeti innevati discreti agli angoli
+      '<g transform="translate(52,16)">' +
+      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
+      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
+      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
+      '<path class="snow-pine-cap" d="M14,11 L6,22 C10,19 18,19 22,22 Z"/>' +
+      '</g>' +
+      '<g transform="translate(92,26) scale(0.75)">' +
+      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
+      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
+      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
+      '</g>' +
+      '<g transform="translate(1352,14)">' +
+      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
+      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
+      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
+      '<path class="snow-pine-cap" d="M14,11 L6,22 C10,19 18,19 22,22 Z"/>' +
+      '</g>' +
+      '<g transform="translate(1318,27) scale(0.72)">' +
+      '<polygon class="snow-pine" points="14,0 2,26 26,26"/>' +
+      '<polygon class="snow-pine" points="14,10 0,36 28,36"/>' +
+      '<path class="snow-pine-cap" d="M14,0 L8,13 C11,11 17,11 20,13 Z"/>' +
+      '</g>' +
+      // Duna centrale morbida
+      '<path class="snow-hill-mid" d="M0,76 L0,36 C150,24 290,54 460,52 C620,50 740,60 900,52 C1060,44 1210,56 1340,36 C1385,30 1418,28 1440,34 L1440,76 Z"/>' +
+      // Manto di neve in primo piano
+      '<path class="snow-hill-front" d="M0,76 L0,46 C95,38 195,58 315,58 C445,58 555,66 710,62 C865,58 985,66 1125,57 C1245,49 1355,40 1440,46 L1440,76 Z"/>' +
+      '<path class="snow-crest" d="M0,46 C95,38 195,58 315,58 C445,58 555,66 710,62 C865,58 985,66 1125,57 C1245,49 1355,40 1440,46"/>' +
+      // Piccoli luccichii sulla neve
+      '<circle class="snow-glint" cx="165" cy="58" r="1.6"/>' +
+      '<circle class="snow-glint" cx="420" cy="64" r="1.3"/>' +
+      '<circle class="snow-glint" cx="735" cy="67" r="1.5"/>' +
+      '<circle class="snow-glint" cx="1040" cy="65" r="1.4"/>' +
+      '<circle class="snow-glint" cx="1275" cy="56" r="1.7"/>' +
+      '</svg>'
+    );
+  }
+
+  function ensureSnowGround() {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById(GROUND_ID)) return;
+    const ground = document.createElement('div');
+    ground.id = GROUND_ID;
+    ground.setAttribute('aria-hidden', 'true');
+    ground.innerHTML = buildSnowGroundSvg();
+    document.body.appendChild(ground);
+  }
+
+  function removeSnowGround() {
+    if (typeof document === 'undefined') return;
+    const ground = document.getElementById(GROUND_ID);
+    if (ground) ground.remove();
   }
 
   function computeFlakeCount(w, h) {
@@ -992,8 +1274,13 @@
       body.classList.toggle('navisuite-winter-snow', state.snowActive);
     }
 
-    if (state.themeActive) ensureFrostRim();
-    else removeFrostRim();
+    if (state.themeActive) {
+      ensureFrostRim();
+      ensureSnowGround();
+    } else {
+      removeFrostRim();
+      removeSnowGround();
+    }
 
     if (state.snowActive) startSnow();
     else stopSnow();
