@@ -88,39 +88,44 @@
     return { year, month, day };
   }
 
-  function getCurrentDateParts(dateInput) {
-    if (dateInput instanceof Date && !Number.isNaN(dateInput.getTime())) {
-      return {
-        year: dateInput.getFullYear(),
-        month: dateInput.getMonth() + 1,
-        day: dateInput.getDate()
-      };
-    }
-    if (typeof dateInput === 'string') {
-      const parsed = parseIsoDate(dateInput);
-      if (parsed) return parsed;
-    }
-    try {
-      const simIso = root.NaviDate && typeof root.NaviDate.todayIso === 'function'
-        ? root.NaviDate.todayIso()
-        : null;
-      const parsedSim = parseIsoDate(simIso);
-      if (parsedSim) return parsedSim;
-    } catch (_) {}
-    const now = new Date();
+  function datePartsFromDate(d) {
     return {
-      year: now.getFullYear(),
-      month: now.getMonth() + 1,
-      day: now.getDate()
+      year: d.getFullYear(),
+      month: d.getMonth() + 1,
+      day: d.getDate()
     };
+  }
+
+  function isHolidayParts(parts) {
+    return Boolean(parts && (parts.month === 12 || (parts.month === 1 && parts.day <= 6)));
   }
 
   /**
    * Restituisce true dal 1 dicembre al 6 gennaio (Epifania) inclusi.
+   * - Se viene passata una data esplicita (es. nei test), valuta quella data.
+   * - Altrimenti usa la data reale del calendario (così una "Data simulata" estiva
+   *   impostata dagli admin per testare i turni non spegne il tema natalizio).
+   * - Fuori stagione, una data simulata nel periodo festivo permette comunque l'anteprima.
    */
   function isHolidayDate(dateInput) {
-    const parts = getCurrentDateParts(dateInput);
-    return parts.month === 12 || (parts.month === 1 && parts.day <= 6);
+    if (dateInput instanceof Date && !Number.isNaN(dateInput.getTime())) {
+      return isHolidayParts(datePartsFromDate(dateInput));
+    }
+    if (typeof dateInput === 'string') {
+      const parsed = parseIsoDate(dateInput);
+      if (parsed) return isHolidayParts(parsed);
+    }
+    if (isHolidayParts(datePartsFromDate(new Date()))) {
+      return true;
+    }
+    try {
+      const simIso = root.NaviDate && typeof root.NaviDate.getSimulatedDate === 'function'
+        ? root.NaviDate.getSimulatedDate()
+        : (root.NaviDate && typeof root.NaviDate.todayIso === 'function' ? root.NaviDate.todayIso() : null);
+      const parsedSim = parseIsoDate(simIso);
+      if (parsedSim) return isHolidayParts(parsedSim);
+    } catch (_) {}
+    return false;
   }
 
   function getQueryOverride() {
@@ -468,19 +473,19 @@
       }
 
       html.navisuite-light #navisuite-snow-ground .snow-ground-hills {
-        filter: drop-shadow(0 -2px 8px rgba(56, 130, 195, 0.12));
+        filter: drop-shadow(0 -3px 10px rgba(37, 99, 175, 0.2));
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-back {
-        fill: rgba(147, 197, 253, 0.2);
+        fill: rgba(125, 185, 240, 0.28);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-mid {
-        fill: rgba(214, 235, 250, 0.42);
+        fill: rgba(186, 222, 248, 0.48);
       }
       html.navisuite-light #navisuite-snow-ground .snow-hill-front {
-        fill: rgba(255, 255, 255, 0.58);
+        fill: rgba(235, 246, 255, 0.72);
       }
       html.navisuite-light #navisuite-snow-ground .snow-crest {
-        stroke: rgba(125, 185, 228, 0.55);
+        stroke: rgba(56, 139, 205, 0.62);
       }
 
       @media (max-width: 640px) {
@@ -1212,7 +1217,7 @@
       }
 
       const color = light
-        ? 'rgba(92, 162, 214, ' + (f.alpha * 0.82).toFixed(3) + ')'
+        ? 'rgba(37, 122, 198, ' + (f.alpha * 0.9).toFixed(3) + ')'
         : 'rgba(236, 248, 255, ' + f.alpha.toFixed(3) + ')';
 
       if (f.crystal) {
