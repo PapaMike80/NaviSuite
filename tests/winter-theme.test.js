@@ -184,6 +184,7 @@ test('activates winter classes, frost rim and snow canvas in season and cleans u
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter'), true);
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter-snow'), true);
   assert.ok(env.document.getElementById('navisuite-winter-frost'), 'cornice brina presente');
+  assert.ok(env.document.getElementById('navisuite-snow-ground'), 'manto di neve in fondo presente');
   assert.ok(env.document.getElementById('navisuite-snow-canvas'), 'canvas neve presente');
 
   // Simulazione passaggio al 7 gennaio (fine vacanze)
@@ -191,6 +192,7 @@ test('activates winter classes, frost rim and snow canvas in season and cleans u
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter'), false);
   assert.strictEqual(env.document.documentElement.classList.contains('navisuite-winter-snow'), false);
   assert.strictEqual(env.document.getElementById('navisuite-winter-frost'), null, 'cornice brina rimossa');
+  assert.strictEqual(env.document.getElementById('navisuite-snow-ground'), null, 'manto di neve in fondo rimosso');
   assert.strictEqual(env.document.getElementById('navisuite-snow-canvas'), null, 'canvas neve rimosso');
 });
 
@@ -239,4 +241,10 @@ test('includes festive Christmas garland bulbs, holly and Santa hat badge', () =
   assert.ok(style, 'stile natalizio iniettato');
   assert.match(style.textContent, /login-brand span::before/, 'cappellino di Babbo Natale sul badge N');
   assert.match(style.textContent, /BUONE FESTE/, 'augurio natalizio nella Home');
+  assert.match(style.textContent, /#navisuite-snow-ground/, 'stili manto di neve in fondo');
+  assert.match(style.textContent, /\.access-card::before/, 'accumuli di neve sulle card');
+  const ground = env.document.getElementById('navisuite-snow-ground');
+  assert.ok(ground, 'manto di neve in fondo presente');
+  assert.match(ground.innerHTML, /class="snow-hill-front"/, 'collinette innevate presenti');
+  assert.match(ground.innerHTML, /class="snow-pine"/, 'abeti innevati presenti');
 });
