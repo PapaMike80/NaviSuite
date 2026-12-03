@@ -175,7 +175,7 @@
       return { inSeason: false, themeActive: false, snowActive: false, mode: 'off' };
     }
     if (override === 'force-on') {
-      return { inSeason: true, themeActive: true, snowActive: !prefersReducedMotion(), mode: 'auto' };
+      return { inSeason: true, themeActive: true, snowActive: true, mode: 'auto' };
     }
     if (override === 'force-frost') {
       return { inSeason: true, themeActive: true, snowActive: false, mode: 'frost' };
@@ -186,7 +186,7 @@
     if (!inSeason || mode === 'off') {
       return { inSeason, themeActive: false, snowActive: false, mode };
     }
-    const snowActive = mode === 'auto' && !prefersReducedMotion();
+    const snowActive = mode === 'auto';
     return { inSeason, themeActive: true, snowActive, mode };
   }
 
@@ -302,13 +302,19 @@
       }
 
       html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-1 {
-        animation: ns-xmas-twinkle-a 2.9s ease-in-out infinite;
+        animation: ns-xmas-twinkle-a 2.9s ease-in-out infinite !important;
+        animation-duration: 2.9s !important;
+        animation-iteration-count: infinite !important;
       }
       html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-2 {
-        animation: ns-xmas-twinkle-b 3.4s ease-in-out infinite;
+        animation: ns-xmas-twinkle-b 3.4s ease-in-out infinite !important;
+        animation-duration: 3.4s !important;
+        animation-iteration-count: infinite !important;
       }
       html.navisuite-winter-snow #navisuite-winter-frost .xmas-twinkle-3 {
-        animation: ns-xmas-twinkle-c 4.1s ease-in-out infinite;
+        animation: ns-xmas-twinkle-c 4.1s ease-in-out infinite !important;
+        animation-duration: 4.1s !important;
+        animation-iteration-count: infinite !important;
       }
 
       html.navisuite-light #navisuite-winter-frost .xmas-snow-cap {
@@ -465,11 +471,15 @@
       }
 
       html.navisuite-winter-snow #navisuite-skier {
-        animation: ns-skier-glide 13.5s linear infinite;
+        animation: ns-skier-glide 13.5s linear infinite !important;
+        animation-duration: 13.5s !important;
+        animation-iteration-count: infinite !important;
       }
       html.navisuite-winter-snow #navisuite-skier .skier-spray {
         opacity: 0.78;
-        animation: ns-skier-spray 0.55s ease-in-out infinite;
+        animation: ns-skier-spray 0.55s ease-in-out infinite !important;
+        animation-duration: 0.55s !important;
+        animation-iteration-count: infinite !important;
       }
 
       html.navisuite-light #navisuite-snow-ground .snow-ground-hills {
@@ -844,7 +854,7 @@
         }
       }
 
-      /* Stampa e animazioni ridotte */
+      /* Stampa */
       @media print {
         #navisuite-snow-canvas,
         #navisuite-winter-frost,
@@ -863,17 +873,6 @@
         #appChoice .app-card .app-icon::before,
         #navisuite-header-menu::before {
           display: none !important;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #navisuite-snow-canvas {
-          display: none !important;
-        }
-        #navisuite-winter-frost .xmas-bulb,
-        #navisuite-winter-frost .xmas-halo,
-        #navisuite-skier,
-        #navisuite-skier .skier-spray {
-          animation: none !important;
         }
       }
     `;
