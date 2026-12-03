@@ -238,21 +238,27 @@
           linear-gradient(158deg, #f3f7fc 0%, #e9f2f9 54%, #eef5f8 100%) !important;
       }
 
-      /* Ghirlanda superiore con filo di pino e lucine natalizie soffuse */
+      /* Ghirlanda superiore con filo di pino e lucine natalizie soffuse (moduli 360px fissi: mai tagliate su PC/4K) */
       #navisuite-winter-frost {
         position: fixed;
         top: env(safe-area-inset-top, 0px);
         left: 0;
         right: 0;
-        height: 36px;
+        height: 46px;
         z-index: 9989;
         pointer-events: none;
-        overflow: hidden;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: flex-start;
+        overflow-x: clip;
+        overflow-y: visible;
       }
       #navisuite-winter-frost svg {
         display: block;
-        width: 100%;
-        height: 100%;
+        flex: 0 0 360px;
+        width: 360px;
+        height: 46px;
+        overflow: visible;
       }
       #navisuite-winter-frost .xmas-snow-cap {
         fill: rgba(224, 242, 254, 0.13);
@@ -880,56 +886,58 @@
   }
 
   function buildGarlandSvg() {
-    // 4 archi di filo natalizio su viewBox 1440x40 con lucine calde e rametti di agrifoglio
-    const bulbSpecs = [
-      { x: 60,  y: 12, color: '#fbbf24', tw: 1 },
-      { x: 145, y: 19, color: '#f87171', tw: 2 },
-      { x: 230, y: 17, color: '#34d399', tw: 3 },
-      { x: 315, y: 10, color: '#7dd3fc', tw: 1 },
-      { x: 420, y: 12, color: '#f87171', tw: 2 },
-      { x: 510, y: 19, color: '#fbbf24', tw: 3 },
-      { x: 600, y: 17, color: '#fb923c', tw: 1 },
-      { x: 685, y: 10, color: '#34d399', tw: 2 },
-      { x: 780, y: 12, color: '#7dd3fc', tw: 3 },
-      { x: 870, y: 19, color: '#fbbf24', tw: 1 },
-      { x: 960, y: 17, color: '#f87171', tw: 2 },
-      { x: 1045, y: 10, color: '#34d399', tw: 3 },
-      { x: 1140, y: 12, color: '#fb923c', tw: 1 },
-      { x: 1230, y: 19, color: '#fbbf24', tw: 2 },
-      { x: 1320, y: 17, color: '#f87171', tw: 3 },
-      { x: 1395, y: 11, color: '#7dd3fc', tw: 1 }
+    // Moduli ripetuti da 360x46px fissi (10 moduli = 3600px, fino a monitor 4K):
+    // le lucine e gli aloni restano sempre interi e proporzionati sia su smartphone sia su PC.
+    const paletteSets = [
+      ['#fbbf24', '#f87171', '#34d399', '#7dd3fc'],
+      ['#f87171', '#fbbf24', '#fb923c', '#34d399'],
+      ['#7dd3fc', '#fbbf24', '#f87171', '#34d399'],
+      ['#fb923c', '#34d399', '#fbbf24', '#f87171']
+    ];
+    const anchors = [
+      { x: 52,  y: 11, tw: 1 },
+      { x: 135, y: 15, tw: 2 },
+      { x: 225, y: 15, tw: 3 },
+      { x: 308, y: 11, tw: 1 }
     ];
 
-    const hollyAnchors = [360, 720, 1080];
+    const segments = [];
+    for (let s = 0; s < 10; s++) {
+      const colors = paletteSets[s % paletteSets.length];
+      const bulbsMarkup = anchors.map((a, idx) => {
+        const color = colors[idx];
+        const tw = ((a.tw + s - 1) % 3) + 1;
+        return (
+          '<g class="xmas-bulb xmas-twinkle-' + tw + '">' +
+          '<circle class="xmas-halo" cx="' + a.x + '" cy="' + (a.y + 8) + '" r="9.5" fill="' + color + '"/>' +
+          '<rect class="xmas-socket" x="' + (a.x - 2) + '" y="' + a.y + '" width="4" height="4" rx="1"/>' +
+          '<ellipse cx="' + a.x + '" cy="' + (a.y + 8) + '" rx="3.4" ry="5" fill="' + color + '"/>' +
+          '<ellipse cx="' + (a.x - 1) + '" cy="' + (a.y + 6.5) + '" rx="1" ry="1.8" fill="#ffffff" opacity="0.76"/>' +
+          '</g>'
+        );
+      }).join('');
 
-    const bulbsMarkup = bulbSpecs.map((b) =>
-      '<g class="xmas-bulb xmas-twinkle-' + b.tw + '">' +
-      '<circle class="xmas-halo" cx="' + b.x + '" cy="' + (b.y + 8) + '" r="10.5" fill="' + b.color + '"/>' +
-      '<rect class="xmas-socket" x="' + (b.x - 2) + '" y="' + b.y + '" width="4" height="4" rx="1"/>' +
-      '<ellipse cx="' + b.x + '" cy="' + (b.y + 8) + '" rx="3.3" ry="5" fill="' + b.color + '"/>' +
-      '<ellipse cx="' + (b.x - 1) + '" cy="' + (b.y + 6.5) + '" rx="1" ry="1.8" fill="#ffffff" opacity="0.72"/>' +
-      '</g>'
-    ).join('');
+      const holly = s > 0
+        ? '<g transform="translate(0, 6)">' +
+          '<ellipse class="xmas-holly-leaf" cx="-8" cy="2" rx="7.5" ry="3.4" transform="rotate(-18 -8 2)"/>' +
+          '<ellipse class="xmas-holly-leaf" cx="8" cy="2" rx="7.5" ry="3.4" transform="rotate(18 8 2)"/>' +
+          '<circle class="xmas-holly-berry" cx="-2.4" cy="4.2" r="2.2"/>' +
+          '<circle class="xmas-holly-berry" cx="2.4" cy="4.2" r="2.2"/>' +
+          '<circle class="xmas-holly-berry" cx="0" cy="1.6" r="2.2"/>' +
+          '</g>'
+        : '';
 
-    const hollyMarkup = hollyAnchors.map((hx) =>
-      '<g transform="translate(' + hx + ', 5)">' +
-      '<ellipse class="xmas-holly-leaf" cx="-8" cy="2" rx="7.5" ry="3.4" transform="rotate(-18 -8 2)"/>' +
-      '<ellipse class="xmas-holly-leaf" cx="8" cy="2" rx="7.5" ry="3.4" transform="rotate(18 8 2)"/>' +
-      '<circle class="xmas-holly-berry" cx="-2.4" cy="4.2" r="2.2"/>' +
-      '<circle class="xmas-holly-berry" cx="2.4" cy="4.2" r="2.2"/>' +
-      '<circle class="xmas-holly-berry" cx="0" cy="1.6" r="2.2"/>' +
-      '</g>'
-    ).join('');
-
-    return (
-      '<svg viewBox="0 0 1440 40" preserveAspectRatio="xMidYMin slice" focusable="false">' +
-      '<path class="xmas-snow-cap" d="M0,0 L1440,0 L1440,6 C1340,12 1260,3 1160,9 C1040,14 960,4 840,10 C720,14 620,4 500,10 C380,14 280,4 160,10 C80,13 30,6 0,9 Z"/>' +
-      '<path class="xmas-wire" d="M0,4 Q180,26 360,5 Q540,26 720,5 Q900,26 1080,5 Q1260,26 1440,4"/>' +
-      '<path class="xmas-wire-highlight" d="M0,4 Q180,26 360,5 Q540,26 720,5 Q900,26 1080,5 Q1260,26 1440,4"/>' +
-      bulbsMarkup +
-      hollyMarkup +
-      '</svg>'
-    );
+      segments.push(
+        '<svg viewBox="0 0 360 46" focusable="false">' +
+        '<path class="xmas-snow-cap" d="M0,0 L360,0 L360,6 C300,11 250,4 180,9 C110,13 60,4 0,6 Z"/>' +
+        '<path class="xmas-wire" d="M0,6 Q180,25 360,6"/>' +
+        '<path class="xmas-wire-highlight" d="M0,6 Q180,25 360,6"/>' +
+        bulbsMarkup +
+        holly +
+        '</svg>'
+      );
+    }
+    return segments.join('');
   }
 
   function ensureFrostRim() {
