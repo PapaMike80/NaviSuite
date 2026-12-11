@@ -50,9 +50,9 @@
       "posti": 3,
       "sedi": ["Arona (1)", "Como (1)", "Desenzano del Garda (1)"],
       "scadenza": "2026-10-09T23:59:59",
-      "stato": "IN_CORSO_AMMESSI_PUBBLICATI",
+      "stato": "IN_CORSO_DIARIO_PROVE_PUBBLICATO",
       "candidati_ammessi": 69,
-      "fase": "Attesa diario e calendario prove d'esame",
+      "fase": "Errata Corrige Diario prove (02/12/2026): Preselettiva giovedì 17/12/2026 Como, Scritta venerdì 08/01/2027 Arona, Orale mercoledì 13/01/2027 Peschiera",
       "bando_pdf": "docs/controllo/00_Bando_e_Atti_Ufficiali/Bando162026_DE.pdf",
       "scheda_html": "concorso-controllo.html"
     }

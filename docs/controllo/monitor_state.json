@@ -1,5 +1,5 @@
 {
-  "last_check": "2026-10-31T09:01:02.156378",
+  "last_check": "2026-12-11T09:50:00",
   "inpa_docs": {
     "Bando162026_DE.pdf": {
       "url": "https://portale.inpa.gov.it/api/media/f1fa7369-ddb7-4a11-a034-c08492b2c616",
@@ -25,6 +25,24 @@
       "url": "https://portale.inpa.gov.it/api/media/22e04c68-fb54-4a4e-aa2b-02681c098400",
       "downloaded_at": "2026-10-28T14:30:21.175579",
       "size": 133672
+    },
+    "Diario_delle_Prove_16_2026_DE.pdf": {
+      "url": "https://portale.inpa.gov.it/api/media/89bd5a38-68c6-4d4c-8176-e3b4fd59ea27",
+      "published_at": "2026-11-30T09:31:00",
+      "downloaded_at": "2026-12-02T09:01:04",
+      "size": 293161
+    },
+    "Diario_delle_Prove_-_AGGIORNAMENTO.pdf": {
+      "url": "https://portale.inpa.gov.it/api/media/7155fd70-b7b3-4e85-a2f7-2fa5ee82caab",
+      "published_at": "2026-12-01T10:56:00",
+      "downloaded_at": "2026-12-02T09:02:22",
+      "size": 316638
+    },
+    "Diario_delle_Prove_-_ERRATA CORRIGE.pdf": {
+      "url": "https://portale.inpa.gov.it/api/media/c2ba1dc8-1e61-4e31-a6a5-1cfe3f5fc756",
+      "published_at": "2026-12-02T16:05:00",
+      "downloaded_at": "2026-12-04T09:01:35",
+      "size": 291755
     }
   },
   "navilaghi_docs": {
@@ -42,7 +60,28 @@
       "url": "https://www.navigazionelaghi.it/wp-content/uploads/2026/10/AllegatoB_CartaMobilita.pdf",
       "downloaded_at": "2026-10-28T14:30:21.624340",
       "size": 1632115
+    },
+    "Diario_delle_Prove_16_2026_DE.pdf": {
+      "url": "https://www.navigazionelaghi.it/wp-content/uploads/2026/11/Diario_delle_Prove_16_2026_DE.pdf",
+      "downloaded_at": "2026-12-02T09:01:04",
+      "size": 293161
+    },
+    "Diario_delle_Prove_-_ERRATA-CORRIGE.pdf": {
+      "url": "https://www.navigazionelaghi.it/wp-content/uploads/2026/12/Diario_delle_Prove_-_ERRATA-CORRIGE.pdf",
+      "downloaded_at": "2026-12-04T09:01:05",
+      "size": 291755
     }
   },
-  "alerts": []
+  "alerts": [
+    {
+      "date": "2026-12-02",
+      "title": "Diario delle Prove + Aggiornamento 01/12/2026",
+      "summary": "Preselettiva giovedì 17/12/2026 ore 10:30 (Como); Scritta 08/01/2027 ore 10:30 (Arona, aggiornata dal 22/12/2026); Orale mercoledì 13/01/2027 ore 10:00 (Peschiera del Garda)."
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Errata Corrige Diario delle Prove (02/12/2026)",
+      "summary": "Pubblicato su inPA (02/12/2026 16:05) e Albo GGNL Diario_delle_Prove_-_ERRATA-CORRIGE.pdf: rettifica il giorno della Prova Scritta a venerdì 08/01/2027 ore 10:30 (Arona); confermate Preselettiva giovedì 17/12/2026 ore 10:30 (Como) e Orale mercoledì 13/01/2027 ore 10:00 (Peschiera del Garda)."
+    }
+  ]
 }
