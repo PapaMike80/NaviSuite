@@ -1,5 +1,5 @@
 {
-  "last_check": "2026-12-11T09:50:00",
+  "last_check": "2026-12-17T17:06:39",
   "inpa_docs": {
     "Bando162026_DE.pdf": {
       "url": "https://portale.inpa.gov.it/api/media/f1fa7369-ddb7-4a11-a034-c08492b2c616",
@@ -43,6 +43,12 @@
       "published_at": "2026-12-02T16:05:00",
       "downloaded_at": "2026-12-04T09:01:35",
       "size": 291755
+    },
+    "AMMESSI_PROVA_SCRITTA_.pdf": {
+      "url": "https://portale.inpa.gov.it/api/media/4caf0720-3789-4c94-b226-d06008f212e5",
+      "published_at": "2026-12-17T14:52:00",
+      "downloaded_at": "2026-12-17T17:05:41",
+      "size": 134106
     }
   },
   "navilaghi_docs": {
@@ -70,6 +76,11 @@
       "url": "https://www.navigazionelaghi.it/wp-content/uploads/2026/12/Diario_delle_Prove_-_ERRATA-CORRIGE.pdf",
       "downloaded_at": "2026-12-04T09:01:05",
       "size": 291755
+    },
+    "AMMESSI_PROVA_SCRITTA_.pdf": {
+      "url": "https://www.navigazionelaghi.it/wp-content/uploads/2026/12/AMMESSI_PROVA_SCRITTA_.pdf",
+      "downloaded_at": "2026-12-17T17:06:45",
+      "size": 134106
     }
   },
   "alerts": [
@@ -82,6 +93,11 @@
       "date": "2026-12-04",
       "title": "Errata Corrige Diario delle Prove (02/12/2026)",
       "summary": "Pubblicato su inPA (02/12/2026 16:05) e Albo GGNL Diario_delle_Prove_-_ERRATA-CORRIGE.pdf: rettifica il giorno della Prova Scritta a venerdì 08/01/2027 ore 10:30 (Arona); confermate Preselettiva giovedì 17/12/2026 ore 10:30 (Como) e Orale mercoledì 13/01/2027 ore 10:00 (Peschiera del Garda)."
+    },
+    {
+      "date": "2026-12-17",
+      "title": "Ammissioni Prova Scritta (12 candidati ammessi)",
+      "summary": "Pubblicato su inPA (17/12/2026 14:52) e Albo GGNL AMMESSI_PROVA_SCRITTA_.pdf: 12 candidati ammessi alla Prova Scritta (tra cui Pedroni Marco). Prova Scritta confermata venerdì 08/01/2027 ore 10:30 presso il Cantiere navale Navigazione Lago Maggiore, via F. Baracca 1 - Arona."
     }
   ]
 }
