@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Concorso Marinai · 100 Posti par. 121 | NaviSuite</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
+  <link rel="shortcut icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #071923;
+      --surface: #0b1c26;
+      --card: #102733;
+      --card2: #143140;
+      --line: #1f4250;
+      --ink: #eaf2f4;
+      --muted: #9fb8c2;
+      --on: #06231f;
+
+      --teal: #2dd4bf;
+      --cyan: #67d7e6;
+      --violet: #a78bfa;
+      --amber: #fbbf24;
+      --orange: #fb923c;
+      --rose: #fb7185;
+      --green: #52c879;
+      --pink: #f472b6;
+      --blue: #54a7ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: linear-gradient(160deg, color-mix(in srgb, var(--teal) 10%, var(--surface)), var(--surface) 42%, color-mix(in srgb, var(--cyan) 10%, var(--surface)));
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .mono { font-family: 'DM Mono', monospace; font-variant-numeric: tabular-nums; }
+    .wrap { width: min(1060px, calc(100% - 32px)); margin: auto; }
+
+    .top-nav {
+      background: rgba(7, 25, 35, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 12px 0;
+    }
+    .navisuite-header-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--teal);
+      border-radius: 12px;
+      background: #103a3d;
+      color: #a7fff0;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .top-nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      transition: all 0.15s ease;
+    }
+    .back-link:hover {
+      color: var(--ink);
+      border-color: var(--teal);
+      background: var(--card2);
+      text-decoration: none;
+    }
+
+    header.hero { padding: 34px 0 20px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    h1.title {
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 40%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.subtitle {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 780px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pill strong { color: var(--ink); }
+    .pill.highlight {
+      border-color: color-mix(in srgb, var(--green) 55%, transparent);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .status-banner {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(45, 212, 191, 0.09));
+      border: 1.5px solid #22c55e;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: 20px 0 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+    }
+    .status-left { flex: 1; min-width: 280px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 900;
+      font-size: 0.76rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .status-title { font-size: 1.15rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+    .status-desc { font-size: 0.9rem; color: var(--ink); line-height: 1.45; }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-action:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn-outline {
+      background: var(--card2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .btn-outline:hover {
+      border-color: var(--teal);
+      background: color-mix(in srgb, var(--teal) 14%, var(--card2));
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    }
+    .card-box h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+    }
+    .key-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .key-table tr { border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .key-table tr:last-child { border-bottom: none; }
+    .key-table td { padding: 9px 4px; vertical-align: top; }
+    .key-table td:first-child { color: var(--muted); font-weight: 600; width: 38%; }
+    .key-table td:last-child { color: var(--ink); font-weight: 700; }
+
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .step-num {
+      background: var(--teal);
+      color: #04242b;
+      font-weight: 900;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .step-content h4 { font-size: 0.95rem; font-weight: 800; color: #fff; margin-bottom: 3px; }
+    .step-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+
+    .files-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .file-row:hover {
+      border-color: var(--teal);
+      background: var(--card2);
+      text-decoration: none;
+    }
+    .file-name { font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; gap: 8px; color: #fff; }
+    .file-meta { font-size: 0.76rem; color: var(--muted); white-space: nowrap; }
+
+    .materie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .materia-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .materia-item h4 { font-size: 0.92rem; font-weight: 800; color: #fff; }
+    .materia-item p { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .materia-link {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--teal);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 24px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="top-nav">
+    <div class="wrap top-nav-inner">
+      <a href="quiz.html" class="back-link">
+        <span>←</span>
+        <span>Torna al Portale Concorsi</span>
+      </a>
+      <span class="mono" style="font-size:0.8rem; color:var(--muted);">inPA: 26/2026_DE · Prot. C219</span>
+      <button type="button" id="navisuite-header-menu" class="navisuite-header-menu-btn" onclick="window.NaviSuiteMenu?.open?.()" aria-label="Apri menu NaviSuite" title="Menu NaviSuite">☰</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <span class="eyebrow">BANDO CONCORSO UFFICIALE · GGNL STAGIONE 2027</span>
+      <h1 class="title">Concorso 100 Posti Marinaio</h1>
+      <p class="subtitle">Settore Naviganti · Area Operativa Esercizio (Sezione navigazione interna lacuale) · <strong>Parametro 121</strong> · Tempo determinato <strong>3–8 mesi full-time</strong> per la stagione primavera-estate 2027.</p>
+      <div class="meta-pills">
+        <div class="pill highlight"><strong>100 Posti</strong> (50 Garda · 50 Como · 3 Direzioni)</div>
+        <div class="pill">Tempo Determinato <strong>3–8 Mesi Full-time</strong></div>
+        <div class="pill">CCNL Autoferrotranviari <strong>(RAL ~21.000 €)</strong></div>
+        <div class="pill">Soglia Scritta <strong>18/30</strong></div>
+      </div>
+    </header>
+
+    <!-- STATUS BANNER -->
+    <div class="status-banner">
+      <div class="status-left">
+        <span class="status-pill">● Iscrizioni Aperte su inPA · Pubblicato il 21/12/2026</span>
+        <div class="status-title">Scadenza presentazione domande: 05 Gennaio 2027 (ore 23:59)</div>
+        <div class="status-desc">
+          Candidatura telematica attiva sul Portale inPA (<span class="mono">ID: 5cb6f26214ee4dd6bad0c5f849670d36</span>). Bando Prot. <strong>C219</strong> e Determina <strong>C218</strong> del 21/12/2026 archiviati in NaviSuite.
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="docs/naviganti/00_Bando_e_Atti_Ufficiali/Bando_Marinai.pdf" target="_blank" class="btn-action">
+          <span>📄</span>
+          <span>Scarica Bando PDF</span>
+        </a>
+        <a href="https://portale.inpa.gov.it/ui/public-area/concoursedetail/5cb6f26214ee4dd6bad0c5f849670d36" target="_blank" class="btn-action btn-outline">
+          <span>🌐</span>
+          <span>Candidatura inPA ↗</span>
+        </a>
+        <a href="https://www.inpa.gov.it/bandi-e-avvisi/dettaglio-bando-avviso/?concorso_id=5cb6f26214ee4dd6bad0c5f849670d36" target="_blank" class="btn-action btn-outline">
+          <span>📋</span>
+          <span>Scheda Pubblica inPA ↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 2 COLUMNS: DETTAGLI & PROVE -->
+    <div class="grid-2">
+
+      <!-- DETTAGLI CONCORSO -->
+      <div class="card-box">
+        <h3><span>ℹ️</span><span>Scheda Bando & Requisiti (Art. 1–2)</span></h3>
+        <table class="key-table">
+          <tr>
+            <td>Codice inPA</td>
+            <td class="mono">26/2026_DE</td>
+          </tr>
+          <tr>
+            <td>Determina / Bando</td>
+            <td>Determina C218 · Prot. n. C219 del 21/12/2026</td>
+          </tr>
+          <tr>
+            <td>Posti & Contratto</td>
+            <td><strong>100 posti</strong> a tempo determinato (3–8 mesi) full-time · Area 3ª · par. 121</td>
+          </tr>
+          <tr>
+            <td>Sedi di servizio</td>
+            <td>Determina: <strong>50 Lago di Garda</strong>, <strong>50 Lago di Como</strong> (nel bando: Direzioni Como, Maggiore, Garda)</td>
+          </tr>
+          <tr>
+            <td>Riserve di legge</td>
+            <td><strong>30 posti</strong> FF.AA. (D.Lgs. 66/2010) · <strong>15 posti</strong> Servizio Civile Universale (D.Lgs. 40/2017)</td>
+          </tr>
+          <tr>
+            <td>Titolo di studio</td>
+            <td>Diploma di istruzione secondaria di primo grado (Licenza Media)</td>
+          </tr>
+          <tr>
+            <td>Titolo marittimo</td>
+            <td><strong>Libretto di navigazione N.I.</strong> in corso di validità all'assunzione (matricole 1ª categoria personale N.I.)</td>
+          </tr>
+          <tr>
+            <td>Requisiti fisici</td>
+            <td>Capacità di <strong>nuotare e vogare</strong> + idoneità fisica (D.M. 88/1999 e D.P.R. 332/1957)</td>
+          </tr>
+          <tr>
+            <td>Periodo di prova</td>
+            <td>6 mesi (dispensabile o riducibile per chi ha già prestato servizio in GGNL)</td>
+          </tr>
+          <tr>
+            <td>Apertura / Scadenza</td>
+            <td>21/12/2026 ore 17:30 → <strong style="color:var(--amber);">05/01/2027 ore 23:59</strong></td>
+          </tr>
+          <tr>
+            <td>Contatti RUP</td>
+            <td>Matteo Angelè · <span class="mono">recruitment@navigazionelaghi.it</span> · <span class="mono">assistenzainpa@navigazionelaghi.it</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- FASI SELETTIVE & ALLEGATI -->
+      <div class="card-box">
+        <h3><span>📋</span><span>Prove d'Esame (Art. 4 & Art. 6)</span></h3>
+        <ul class="step-list">
+          <li class="step-item">
+            <span class="step-num">A</span>
+            <div class="step-content">
+              <h4>Prova Preliminare: Nuoto e Voga</h4>
+              <p>Accertamento dell'idoneità al nuoto e alla voga (art. 21, punto 7 RPC GGNL). Il superamento è condizione obbligatoria per l'ammissione alla prova scritta.</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">B</span>
+            <div class="step-content">
+              <h4>Prova Scritta: Quiz a Risposta Multipla</h4>
+              <p>Test digitale (strumentazione fornita dall'Ente senza internet) sulle materie dell'Art. 7. Soglia di superamento: <strong>18/30</strong>.</p>
+            </div>
+          </li>
+          <li class="step-item">
+            <span class="step-num">C</span>
+            <div class="step-content">
+              <h4>Eventuale Prova Orale</h4>
+              <p>Prevista <strong>solo in caso di uguale punteggio</strong> tra più candidati idonei in graduatoria dopo la prova scritta, per definire la graduatoria finale.</p>
+            </div>
+          </li>
+        </ul>
+
+        <div style="margin-top:16px; padding:12px 14px; background:rgba(251, 191, 36, 0.08); border:1px solid rgba(251, 191, 36, 0.35); border-radius:10px; font-size:0.84rem; color:var(--ink);">
+          <strong style="color:var(--amber);">Preavviso Diario Prove:</strong> date, orari e sedi delle prove sono pubblicati esclusivamente sul Portale inPA con almeno <strong>15 giorni di preavviso</strong> (valore di notifica a tutti gli effetti). Graduatoria valida 24 mesi.
+        </div>
+
+        <div style="margin-top:18px;">
+          <h4 style="font-size:0.86rem; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em;">Atti Ufficiali & Allegati Bando</h4>
+          <div class="files-list">
+            <a href="docs/naviganti/00_Bando_e_Atti_Ufficiali/Bando_Marinai.pdf" target="_blank" class="file-row">
+              <span class="file-name"><span>📕</span> Bando_Marinai.pdf (Determina C218 + Bando C219)</span>
+              <span class="file-meta">398 KB · 21/12/2026</span>
+            </a>
+            <a href="docs/controllo/00_Bando_e_Atti_Ufficiali/AllegatoA_Codice-Etico-GestioneNavigazioneLaghi.pdf" target="_blank" class="file-row">
+              <span class="file-name"><span>⚖️</span> Allegato A · Codice Etico GGNL</span>
+              <span class="file-meta">PDF Ufficiale</span>
+            </a>
+            <a href="docs/controllo/00_Bando_e_Atti_Ufficiali/AllegatoB_CartaMobilita.pdf" target="_blank" class="file-row">
+              <span class="file-name"><span>🚌</span> Allegato B · Carta della Mobilità GGNL</span>
+              <span class="file-meta">PDF Ufficiale</span>
+            </a>
+            <a href="docs/controllo/00_Bando_e_Atti_Ufficiali/AllegatoC_REGOLAMENTO_ESERCIZIO_13_05_03.pdf" target="_blank" class="file-row">
+              <span class="file-name"><span>⚓</span> Allegato C · Regolamento di Esercizio 2004</span>
+              <span class="file-meta">PDF Ufficiale</span>
+            </a>
+            <a href="docs/naviganti/00_Bando_e_Atti_Ufficiali/Regolamento_Progressioni_Carriera_RPC.pdf" target="_blank" class="file-row">
+              <span class="file-name"><span>📘</span> Regolamento Progressioni di Carriera (RPC)</span>
+              <span class="file-meta">2.0 MB · GGNL</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PROGRAMMA D'ESAME ART. 7 & DISPENSE CONDIVISE -->
+    <section class="card-box" style="margin-bottom: 28px;">
+      <h3><span>📚</span><span>Programma d'Esame (Art. 7) & Dispense NaviSuite Disponibili</span></h3>
+      <p style="color:var(--muted); font-size:0.9rem;">
+        Molte materie del bando Marinaio coincidono con le dispense normative già redatte su NaviSuite: puoi studiarle subito dai collegamenti diretti qui sotto.
+      </p>
+      <div class="materie-grid">
+        <div class="materia-item">
+          <div>
+            <h4>1. Geografia, Clima e Turismo dei Tre Laghi</h4>
+            <p>Caratteristiche geografiche, climatiche e turistiche dei laghi Maggiore, di Garda e di Como.</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/10_Geografia_dei_Tre_Laghi.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>2. Nomenclatura Navi, Attrezzatura, Cime e Nodi</h4>
+            <p>Cenni su nomenclatura ed attrezzatura delle navi, cime e nodi principali di coperta.</p>
+          </div>
+          <span style="font-size:0.78rem; color:var(--amber); font-weight:700;">⚓ Materia tecnico-marinaresca (Art. 7)</span>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>3. Antincendio ed Estintori</h4>
+            <p>Precauzioni contro l'incendio a bordo, tipologie di estintori e modalità di utilizzo.</p>
+          </div>
+          <span style="font-size:0.78rem; color:var(--amber); font-weight:700;">🔥 Sicurezza di bordo (Art. 7)</span>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>4. Codice della Navigazione & D.P.R. 631/1949</h4>
+            <p>Cenni sul Codice della Navigazione e sul Regolamento per la Navigazione Interna (D.P.R. 631/1949).</p>
+          </div>
+          <a href="concorso-movimento.html" class="materia-link">🚢 Esercitati con i Quiz Movimento →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>5. Carta dei Servizi & Carta della Mobilità</h4>
+            <p>D.P.C.M. 30/12/1998 e s.m.i. e Carta della Mobilità GGNL (Allegato B).</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/04_Carta_Servizi_e_Diritti_PMR_Reg_1177.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>6. Salute e Sicurezza sul Lavoro</h4>
+            <p>Cenni su D.Lgs. 81/2008 e D.Lgs. 106/2009 in materia di salute e sicurezza sui luoghi di lavoro.</p>
+          </div>
+          <span style="font-size:0.78rem; color:var(--amber); font-weight:700;">🦺 Normativa sicurezza (Art. 7)</span>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>7. Regolamento di Esercizio 2004</h4>
+            <p>Regolamento di Esercizio GGNL edizione 2004 (Allegato C): gerarchia di bordo, imbarchi, condotta.</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/02_Regolamento_Esercizio_2004.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>8. D.P.R. 81/2023 & Codice Etico GGNL</h4>
+            <p>Codice di comportamento dei dipendenti pubblici (art. 54 D.Lgs. 165/2001) e Codice Etico GGNL (Allegato A).</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/08_Codice_Comportamento_DPR_81_e_Codice_Etico.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>9. Legge 614/1957 (Ordinamento GGNL)</h4>
+            <p>Cenni sulla Legge 18 luglio 1957, n. 614 istitutiva della Gestione Governativa e sue articolazioni.</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/01_Ordinamento_GGNL_Legge_614.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>10. Stato Giuridico Autoferrotranviari</h4>
+            <p>Cenni sullo stato giuridico del personale autoferrotranviario con riferimento al Regolamento All. A al R.D. 148/1931.</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/07_Stato_Giuridico_Autoferrotranviari_RD_148.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+
+        <div class="materia-item">
+          <div>
+            <h4>11. Informatica (Office, Internet, PEC) & Inglese</h4>
+            <p>Microsoft Office (Word, Excel, PowerPoint), internet, posta elettronica ordinaria e PEC, lingua inglese.</p>
+          </div>
+          <a href="docs/controllo/dispense_navisuite/11_Informatica_Excel_PEC_e_Inglese.html" target="_blank" class="materia-link">📖 Apri Dispensa NaviSuite →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    NaviSuite · Gestione Governativa Navigazione Laghi Maggiore, di Garda e di Como · Scheda Bando 26/2026_DE
+  </footer>
+
+  <script src="assets/js/shared-roles.js?v=16"></script>
+  <script src="assets/js/admin-firebase-rest.js"></script>
+  <script src="assets/js/shared-menu.js?v=1.99"></script>
+  <script src="assets/js/doc-viewer.js?v=1"></script>
+  <script src="assets/js/offline.js?v=2"></script>
+</body>
+</html>
