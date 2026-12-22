@@ -333,24 +333,48 @@
         </div>
       </div>
       <div class="monitor-badges">
-        <span class="pill pill-uffici">18/2026: Uff. Tecnico (Aperto)</span>
-        <span class="pill pill-naviganti">17/2026: Naviganti (Aperto)</span>
-        <span class="pill pill-open">16/2026: Controllo (69 Ammessi)</span>
-        <span class="pill pill-waiting">In Arrivo: Marinai & Biglietterie</span>
+        <span class="pill pill-open">26/2026: 100 Marinai (Aperto)</span>
+        <span class="pill pill-open">16/2026: Controllo (12 Ammessi Scritta)</span>
+        <span class="pill pill-naviganti">17/2026: Naviganti</span>
+        <span class="pill pill-uffici">18/2026: Uff. Tecnico</span>
       </div>
     </div>
 
     <!-- FILTRI INTERATTIVI -->
     <div class="filter-bar">
-      <button class="filter-btn active" onclick="filterCards('all')">Tutti i Concorsi (4)</button>
+      <button class="filter-btn active" onclick="filterCards('all')">Tutti i Concorsi (5)</button>
       <button class="filter-btn" onclick="filterCards('uffici')">🏢 Uffici & Amministrazione (2)</button>
-      <button class="filter-btn" onclick="filterCards('naviganti')">⚓ Settore Naviganti (1)</button>
+      <button class="filter-btn" onclick="filterCards('naviganti')">⚓ Settore Naviganti (2)</button>
       <button class="filter-btn" onclick="filterCards('archivio')">📁 Concorsi Svolti (1)</button>
     </div>
   </header>
 
   <main class="wrap">
     <div class="hub-grid" id="concorGrid">
+
+      <!-- CARD 0: CONCORSO 100 MARINAI STAGIONALI (SETTORE NAVIGANTI) -->
+      <article class="hub-card" data-sector="naviganti" style="--card-color:var(--green); --btn-text:#022c22;">
+        <div>
+          <span class="card-badge active">● NUOVO BANDO APERTO · SCADE 05/01/2027</span>
+          <span class="card-icon">⛵</span>
+          <h2 class="card-title">Concorso 100 Marinai</h2>
+          <div class="card-subtitle">Marinaio (par. 121) · Tempo Determinato 3–8 Mesi</div>
+          <p class="card-desc">Bando Prot. C219 / Determina C218 del 21/12/2026 per <strong>100 posti</strong> a tempo determinato full-time (stagione primavera-estate 2027: 50 Garda, 50 Como, 3 Direzioni).</p>
+
+          <ul class="feature-list">
+            <li><span class="dot"></span><span><strong>100 Posti</strong> (30 riserva FF.AA. · 15 riserva S.C.U. · RAL ~21.000 €)</span></li>
+            <li><span class="dot"></span><span><strong>Requisiti:</strong> Licenza media + Libretto di navigazione N.I. + nuoto/voga</span></li>
+            <li><span class="dot"></span><span><strong>Prove:</strong> Preliminare nuoto/voga, scritta a quiz (18/30), orale solo a pari merito</span></li>
+            <li><span class="dot"></span><span><strong>Cod. inPA:</strong> 26/2026_DE · Scadenza: <strong>05/01/2027 ore 23:59</strong></span></li>
+            <li><span class="dot"></span><span>Bando integrale PDF e dispense normative NaviSuite pronte</span></li>
+          </ul>
+        </div>
+
+        <a href="concorso-marinai.html" class="btn-enter" style="background:var(--green); color:#022c22;">
+          <span>Accedi a Scheda 100 Marinai & Materie</span>
+          <span>→</span>
+        </a>
+      </article>
 
       <!-- CARD 1: CONCORSO COORDINATORE UFFICIO TECNICO (UFFICI) -->
       <article class="hub-card" data-sector="uffici" style="--card-color:var(--violet); --btn-text:#ffffff;">
