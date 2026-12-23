@@ -10,6 +10,10 @@
     if(/^(?:LAV[.;]?|TERRA)$/.test(raw))return 'LAV';
     if(/^L\.?D[.;\/]?$/.test(raw))return 'L.D.';
     if(/^F\.?P\.?-*$/.test(raw))return 'F.P.';
+    if(/^(?:C\.C\.|C-+)$/.test(raw))return 'CON';
+    if(/^(?:CRIP[.-]*|C\.RIP\.?)$/.test(raw))return 'RIP';
+    if(/^CF\.?P\.?-*$/.test(raw))return 'F.P.';
+    if(/^L\.?D\.?\/C$/.test(raw))return 'L.D.';
     const star=/\*$/.test(raw)?'*':'';
     const compact=raw.replace(/\*+$/,'').replace(/\s+/g,'');
     const res=String(residence||'').trim().toUpperCase();
@@ -45,7 +49,7 @@
   }
 
   function dayCenters(items,expected){
-    const candidates=items.filter(item=>/^\d{1,2}$/.test(String(item.text||'').trim())&&item.x>120);
+    const candidates=items.filter(item=>/^\d{1,2}$/.test(String(item.text||'').trim())&&item.x>60);
     const clusters=[];
     candidates.forEach(item=>{
       let group=clusters.find(row=>Math.abs(row.y-item.y)<3);

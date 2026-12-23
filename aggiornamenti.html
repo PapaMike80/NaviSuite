@@ -231,9 +231,12 @@
       let inizio='',fine='';
       if(match){
         const endYear=match[6].length===2?`20${match[6]}`:match[6];
-        const startYear=match[3]?(match[3].length===2?`20${match[3]}`:match[3]):endYear;
-        inizio=`${startYear}-${match[2].padStart(2,'0')}-${match[1].padStart(2,'0')}`;
-        fine=`${endYear}-${match[5].padStart(2,'0')}-${match[4].padStart(2,'0')}`;
+        const startMonth=match[2].padStart(2,'0'),startDay=match[1].padStart(2,'0');
+        const endMonth=match[5].padStart(2,'0'),endDay=match[4].padStart(2,'0');
+        const inferredStartYear=`${startMonth}-${startDay}`>`${endMonth}-${endDay}`?String(Number(endYear)-1):endYear;
+        const startYear=match[3]?(match[3].length===2?`20${match[3]}`:match[3]):inferredStartYear;
+        inizio=`${startYear}-${startMonth}-${startDay}`;
+        fine=`${endYear}-${endMonth}-${endDay}`;
       }
       const fmt=value=>value?new Date(`${value}T12:00:00`).toLocaleDateString('it-IT'):'';
       const titolo=inizio&&fine?`${tipo==='bozza'?'Bozza turno':'Turno'} dal ${fmt(inizio)} al ${fmt(fine)}`:name.replace(/\.pdf.*$/i,'').trim();
@@ -885,7 +888,9 @@
         const firstMonth=header.match(new RegExp(`\\bDAL\\s+\\d{1,2}\\s+(${names})\\s+AL\\s+\\d{1,2}\\s+(${names})\\s+20\\d{2}`));
         const startMonth=String(months[firstMonth?.[1]||'']).padStart(2,'0');
         const endMonth=String(months[firstMonth?.[2]||firstMonth?.[1]||'']).padStart(2,'0');
-        return datesBetween(`${match[3]}-${startMonth}-${match[1].padStart(2,'0')}`,`${match[3]}-${endMonth}-${match[2].padStart(2,'0')}`);
+        const startDay=match[1].padStart(2,'0'),endDay=match[2].padStart(2,'0');
+        const endYear=Number(match[3]),startYear=`${startMonth}-${startDay}`>`${endMonth}-${endDay}`?endYear-1:endYear;
+        return datesBetween(`${startYear}-${startMonth}-${startDay}`,`${endYear}-${endMonth}-${endDay}`);
       }
       match=header.match(new RegExp(`\\bDAL\\s+(\\d{1,2})\\s+AL\\s+(\\d{1,2})\\s+(${names})\\s+(20\\d{2})`));
       if(!match)return [];
@@ -1075,7 +1080,7 @@
             const item=line.items.filter(entry=>Math.abs((entry.x+(entry.width||0)/2)-center)<spacing*.40).sort((a,b)=>Math.abs(a.x-center)-Math.abs(b.x-center))[0];
             return item?normalizeImportedShift(item.text):'RIP';
           });
-          const prefix=line.items.filter(item=>item.x<centers[0]-spacing*.48).map(item=>item.text).join(' ').replace(/\s+/g,' ').trim();
+          const prefix=line.items.filter(item=>item.x+(item.width||0)/2<centers[0]-spacing*.48).map(item=>item.text).join(' ').replace(/\s+/g,' ').trim();
           if(cells.some(value=>/^(?:LUN|MAR|MER|GIO|VEN|SAB|DOM)(?:\s+\d{1,2})?$/i.test(value))){
             const heading=Turn?.sectionResidence(prefix);if(heading)section=heading;
             return;
@@ -1460,6 +1465,6 @@
   })();
   </script>
 
-  <script src="assets/js/announcements-recovered.js?v=14"></script>
+  <script src="assets/js/announcements-recovered.js?v=15"></script>
 </body>
 </html>
