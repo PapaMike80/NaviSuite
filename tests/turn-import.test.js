@@ -350,3 +350,67 @@ console.log('cambi_turno quota-safe cache ok');
     'non deve restare nessun accesso non protetto a day-panel');
 }
 console.log('cambi_turno defensive DOM access ok');
+
+// ---- aggiornamenti: turni a cavallo d'anno, prefissi larghi e 42 colonne ---
+{
+  const agg=fs.readFileSync('aggiornamenti.html','utf8');
+  const grab=(start,end)=>{const i=agg.indexOf(start),j=agg.indexOf(end,i);if(i<0||j<0)throw new Error(`missing ${start}`);return agg.slice(i,j)};
+  const inferSrc=grab('const inferTurnDocument=','const fileAsDataUrl=');
+  const parseSrc=grab('function normalizeImportedShift(','function turnRowNotes(');
+  const {inferTurnDocument,datesBetween,normalizeImportedShift,parseTurnPdf}=new Function('window','agents','resolveAgent','normalize','stableAgentUid','editDistance',
+    `${inferSrc}\n${parseSrc}\nreturn {inferTurnDocument,datesBetween,normalizeImportedShift,parseTurnPdf};`)(
+    {NaviTurnImport:Turn},
+    ()=>[],
+    ()=>null,
+    v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z0-9]/gi,'').toUpperCase(),
+    v=>'AG_'+String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,''),
+    ()=>0
+  );
+
+  // Periodo a cavallo d'anno senza anno sulla data iniziale ("DAL 21-12 AL 31-01-2027").
+  const cross=inferTurnDocument('TURNO DAL 21-12 AL 31-01-2027 -.pdf');
+  assert.equal(cross.inizio,'2026-12-21');
+  assert.equal(cross.fine,'2027-01-31');
+  assert.equal(datesBetween(cross.inizio,cross.fine).length,42,'6 settimane complete (42 giorni)');
+
+  const crossOneWeek=inferTurnDocument('Settimana dal 28-12 al 03-01-2027');
+  assert.equal(crossOneWeek.inizio,'2026-12-28');
+  assert.equal(crossOneWeek.fine,'2027-01-03');
+  assert.equal(datesBetween(crossOneWeek.inizio,crossOneWeek.fine).length,7);
+
+  // Stesso anno e anno esplicito devono restare invariati.
+  const sameYear=inferTurnDocument('TURNO DAL 05-10 AL 01-11-2026.pdf');
+  assert.equal(sameYear.inizio,'2026-10-05');
+  assert.equal(sameYear.fine,'2026-11-01');
+  const explicitYear=inferTurnDocument('TURNO DAL 21-12-2026 AL 31-01-2027.pdf');
+  assert.equal(explicitYear.inizio,'2026-12-21');
+  assert.equal(explicitYear.fine,'2027-01-31');
+
+  // "l.d/" normalizzato a "L.D.".
+  assert.equal(normalizeImportedShift('l.d/'),'L.D.');
+
+  // Token largo in prima colonna (es. "cAgBc" su RAMBALDINI M.) non deve
+  // entrare nel prefisso del nome agente.
+  const days=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+  const spacing=17.5,x0=97.4;
+  const page=[
+    {text:'MADERNO',x:16.5,y:403,width:35},
+    ...days.map((d,i)=>({text:d,x:x0+i*spacing-5,y:403,width:10})),
+    {text:'36',x:16.5,y:380,width:6},
+    {text:'RAMBALDINI',x:26.3,y:380,width:33.8},
+    {text:'M.',x:82.0,y:380,width:6.0},
+    {text:'cAgBc',x:88.8,y:380,width:17.0},
+    {text:'AgT',x:x0+2*spacing-5.4,y:380,width:10.8}
+  ];
+  const parsed=parseTurnPdf([page],'2026-12-21','2026-12-27','turno','test.pdf');
+  assert.equal(parsed.rows.length,1);
+  assert.equal(parsed.rows[0].agente,'RAMBALDINI M.');
+  assert.equal(parsed.rows[0].turni[0],'CAGBC');
+  assert.equal(parsed.rows[0].turni[2],'AGT');
+
+  // turn-pdf-import-repair-v2.js: 42 colonne (6 settimane) iniziano sotto x=120.
+  const repairSrc=fs.readFileSync('assets/js/turn-pdf-import-repair-v2.js','utf8');
+  assert.doesNotMatch(repairSrc,/item\.x>120/,'dayCenters non deve tagliare le prime colonne dei PDF da 6 settimane');
+  assert.match(repairSrc,/item\.x>60/);
+}
+console.log('cross-year and 6-week PDF import ok');
